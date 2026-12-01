@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <title><%= title || "Quản lý đặt phòng" %></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="/assets/css/admin.css">
+  <link rel="stylesheet" href="/assets/css/fontawesome.css">
+</head>
+
+<body>
+
+<div class="admin-wrapper">
+
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <h2>VillaStay</h2>
+      <span>Trang quản trị</span>
+    </div>
+
+    <%- include("../partials/admin-menu", { selected: "/admin/bookings" }) %>
+  </aside>
+
+  <main class="admin-main">
+
+    <div class="admin-topbar">
+      <div>
+        <h1>Quản lý đặt phòng</h1>
+        <p>Chọn “Xem đơn” để xem chi tiết và xử lý đơn đặt villa</p>
+      </div>
+
+      <div class="admin-user-box">
+        <div class="admin-user-avatar">
+          <%= currentUser && currentUser.full_name ? currentUser.full_name.charAt(0).toUpperCase() : "A" %>
+        </div>
+        <div>
+          <strong><%= currentUser && currentUser.full_name ? currentUser.full_name : "Admin" %></strong>
+          <span><%= currentUser && currentUser.email ? currentUser.email : "admin@gmail.com" %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-card">
+
+      <div class="villa-toolbar">
+        <div class="villa-toolbar-left">
+          <input
+            type="text"
+            id="bookingSearchInput"
+            class="villa-search"
+            placeholder="Tìm mã đơn, khách hàng, số điện thoại, villa, trạng thái..."
+          >
+        </div>
+
+        <small>Chọn một đơn để xem chi tiết và đối soát</small>
+      </div>
+
+      <div class="table-responsive">
+        <table class="admin-table booking-table">
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Mã đơn</th>
+              <th>Khách hàng</th>
+              <th>Villa</th>
+              <th>Nhận</th>
+              <th>Trả</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Chi tiết</th>
+            </tr>
+          </thead>
+
+          <tbody id="bookingTableBody">
+            <% if (bookings && bookings.length > 0) { %>
+              <% bookings.forEach(function(booking, index) { %>
+
+                <tr
+                    class="booking-row"
+                    data-id="<%= booking.id %>"
+                    data-booking-code="<%= booking.booking_code || '' %>"
+                    data-customer-name="<%= booking.customer_name || '' %>"
+                    data-customer-phone="<%= booking.customer_phone || '' %>"
+                    data-customer-email="<%= booking.customer_email || '' %>"
+                    data-villa-name="<%= booking.villa_name || 'Không rõ' %>"
+                    data-villa-location="<%= booking.villa_location || booking.villa_address || '' %>"
+                    data-villa-type="<%= booking.villa_type_name || '' %>"
+
+                    data-villa-image="<%= booking.villa_image || '/assets/images/property-01.jpg' %>"
+                    data-villa-price="<%= Number(booking.price_per_night || 0).toLocaleString('vi-VN') %> VNĐ / đêm"
+                    data-villa-weekend-price="<%= booking.weekend_price ? Number(booking.weekend_price).toLocaleString('vi-VN') + ' VNĐ / đêm' : 'Không có' %>"
+                    data-villa-area="<%= booking.area || 0 %> m²"
+                    data-villa-bedrooms="<%= booking.bedrooms || 0 %>"
+                    data-villa-bathrooms="<%= booking.bathrooms || 0 %>"
+                    data-villa-max-guests="<%= booking.max_guests || 0 %>"
+                    data-villa-description="<%= booking.villa_description || '' %>"
+                    data-villa-rules="<%= booking.villa_rules || '' %>"
+                    data-villa-status="<%= booking.villa_status || '' %>"
+
+                    data-check-in="<%= booking.check_in ? new Date(booking.check_in).toLocaleDateString('vi-VN') : '' %>"
+                    data-check-out="<%= booking.check_out ? new Date(booking.check_out).toLocaleDateString('vi-VN') : '' %>"
+                    data-guests="<%= booking.guests || 0 %>"
+                    data-total-price="<%= Number(booking.total_price || 0).toLocaleString('vi-VN') %> VNĐ"
+                    data-departure="<%= booking.departure %>"
+                    data-status="<%= booking.status || '' %>"
+                    data-payment-status="<%= booking.payment_status || '' %>"
+                    data-payment-label="<%= paymentLabels[booking.payment_status] || booking.payment_status %>"
+                    data-payment-method="<%= booking.payment_method || '' %>"
+                    data-note="<%= booking.note || '' %>"
+                    data-search="<%= `${booking.booking_code || ''} ${booking.customer_name || ''} ${booking.customer_phone || ''} ${booking.customer_email || ''} ${booking.villa_name || ''} ${booking.status || ''}`.toLowerCase() %>"
+                  >
+                  <td><%= index + 1 %></td>
+
+                  <td>
+                    <strong><%= booking.booking_code %></strong>
+                  </td>
+
+                  <td>
+                    <strong><%= booking.customer_name %></strong><br>
+                    <small><%= booking.customer_phone || "" %></small>
+                  </td>
+
+                  <td>
+                    <%= booking.villa_name || "Không rõ" %>
+                  </td>
+
+                  <td>
+                    <%= booking.check_in ? new Date(booking.check_in).toLocaleDateString("vi-VN") : "" %>
+                  </td>
+
+                  <td>
+                    <%= booking.check_out ? new Date(booking.check_out).toLocaleDateString("vi-VN") : "" %>
+                  </td>
+
+                  <td>
+                    <%= Number(booking.total_price || 0).toLocaleString("vi-VN") %> VNĐ
+                  </td>
+
+                  <td>
+                    <% if (booking.status === "pending") { %>
+                      <span class="badge badge-pending">Chờ duyệt</span>
+                    <% } else if (booking.status === "confirmed") { %>
+                      <span class="badge badge-confirmed">Đã duyệt</span>
+                    <% } else if (booking.status === "completed") { %>
+                      <span class="badge badge-completed">Hoàn tất</span>
+                    <% } else if (booking.status === "cancelled") { %>
+                      <span class="badge badge-cancelled">Đã hủy</span>
+                    <% } else { %>
+                      <span class="badge badge-villa"><%= ({pending:"Chờ duyệt",expired:"Hết hạn giữ chỗ",confirmed:"Đã duyệt",completed:"Hoàn tất",cancelled:"Đã hủy"})[booking.status] || booking.status %></span>
+                    <% } %>
+                  </td>
+
+                  <td>
+                    <button type="button" class="btn btn-view booking-open">Xem đơn</button>
+                  </td>
+                </tr>
+
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="9" class="text-center">Chưa có đơn đặt phòng nào</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL CHI TIẾT ĐƠN ĐẶT PHÒNG -->
+<div class="booking-detail-overlay" id="bookingDetailOverlay">
+  <div class="booking-detail-modal">
+
+    <div class="booking-detail-header">
+      <div>
+        <h2 id="modalBookingCode">Chi tiết đơn đặt phòng</h2>
+        <p id="modalBookingSub">Thông tin chi tiết đơn đặt villa</p>
+      </div>
+
+      <button type="button" class="modal-close-btn" id="closeBookingDetailModal">
+        &times;
+      </button>
+    </div>
+
+    <div class="booking-detail-body">
+
+      <div class="booking-detail-grid">
+
+        <div class="booking-detail-section">
+          <h3>Thông tin khách hàng</h3>
+
+          <div class="detail-info-list">
+            <div>
+              <span>Họ tên</span>
+              <strong id="detailCustomerName">---</strong>
+            </div>
+
+            <div>
+              <span>Số điện thoại</span>
+              <strong id="detailCustomerPhone">---</strong>
+            </div>
+
+            <div>
+              <span>Email</span>
+              <strong id="detailCustomerEmail">---</strong>
+            </div>
+
+            <div>
+              <span>Ghi chú</span>
+              <strong id="detailNote">---</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-detail-section">
+            <h3>Thông tin villa</h3>
+
+            <div class="detail-info-list">
+              <div>
+                <span>Tên villa</span>
+                <strong id="detailVillaName">---</strong>
+              </div>
+
+              <div>
+                <span>Loại villa</span>
+                <strong id="detailVillaType">---</strong>
+              </div>
+
+              <div>
+                <span>Địa điểm</span>
+                <strong id="detailVillaLocation">---</strong>
+              </div>
+
+              <div>
+                <span>Số khách</span>
+                <strong id="detailGuests">---</strong>
+              </div>
+            </div>
+
+            <div class="villa-detail-button-wrap">
+              <button type="button" class="btn btn-primary" id="openVillaDetailBtn">
+                Xem chi tiết villa
+              </button>
+            </div>
+          </div>
+
+      </div>
+
+      <div class="booking-detail-section">
+        <h3>Thông tin đặt phòng</h3>
+
+        <div class="booking-status-grid">
+          <div class="status-box">
+            <span>Ngày nhận</span>
+            <strong id="detailCheckIn">---</strong>
+          </div>
+
+          <div class="status-box">
+            <span>Ngày trả</span>
+            <strong id="detailCheckOut">---</strong>
+          </div>
+
+          <div class="status-box">
+            <span>Tổng tiền</span>
+            <strong id="detailTotalPrice">---</strong>
+          </div>
+
+          <div class="status-box">
+            <span>Trạng thái đơn</span>
+            <strong id="detailStatus">---</strong>
+          </div>
+
+          <div class="status-box">
+            <span>Thanh toán</span>
+            <strong id="detailPaymentStatus">---</strong>
+          </div>
+
+          <div class="status-box">
+            <span>Phương thức</span>
+            <strong id="detailPaymentMethod">---</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="booking-detail-actions">
+        <form id="confirmBookingForm" method="POST">
+          <button type="submit" class="btn btn-edit">Duyệt đơn</button>
+        </form>
+
+        <form id="paidBookingForm" method="POST" onsubmit="return confirm('Xác nhận đã nhận đủ tiền cho đơn này?')">
+          <button class="btn btn-edit">Xác nhận đã nhận tiền</button>
+        </form>
+        <form id="completeBookingForm" method="POST">
+          <button type="submit" class="btn btn-view">Hoàn tất</button>
+        </form>
+
+        <form id="cancelBookingForm" method="POST">
+          <button type="submit" class="btn btn-delete">Hủy đơn</button>
+        </form>
+
+        <form id="refundBookingForm" method="POST" onsubmit="return confirm('Xác nhận bạn đã trả lại toàn bộ khoản đã thu cho khách?')">
+          <button class="btn btn-edit">Xác nhận đã hoàn tiền cho khách</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+<!-- MODAL CHI TIẾT VILLA -->
+<div class="villa-info-overlay" id="villaInfoOverlay">
+  <div class="villa-info-modal">
+    <div class="villa-info-header">
+      <div>
+        <h2 id="villaInfoName">Chi tiết villa</h2>
+        <p id="villaInfoSub">Thông tin chi tiết villa trong đơn đặt phòng</p>
+      </div>
+
+      <button type="button" class="modal-close-btn" id="closeVillaInfoModal">
+        &times;
+      </button>
+    </div>
+
+    <div class="villa-info-body">
+      <div class="villa-info-layout">
+        <div class="villa-info-image-box">
+          <img id="villaInfoImage" src="/assets/images/property-01.jpg" alt="Villa">
+        </div>
+
+        <div class="villa-info-content">
+          <div class="villa-info-grid">
+            <div class="villa-info-item">
+              <span>Loại villa</span>
+              <strong id="villaInfoType">---</strong>
+            </div>
+
+            <div class="villa-info-item">
+              <span>Trạng thái</span>
+              <strong id="villaInfoStatus">---</strong>
+            </div>
+
+            <div class="villa-info-item">
+              <span>Giá thuê / đêm</span>
+              <strong id="villaInfoPrice">---</strong>
+            </div>
+
+            <div class="villa-info-item">
+              <span>Giá cuối tuần</span>
+              <strong id="villaInfoWeekendPrice">---</strong>
+            </div>
+
+            <div class="villa-info-item">
+              <span>Diện tích</span>
+              <strong id="villaInfoArea">---</strong>
+            </div>
+
+            <div class="villa-info-item">
+              <span>Khách tối đa</span>
+              <strong id="villaInfoMaxGuests">---</strong>
+            </div>
+
+            <div class="villa-info-item">
+              <span>Phòng ngủ</span>
+              <strong id="villaInfoBedrooms">---</strong>
+            </div>
+
+            <div class="villa-info-item">
+              <span>Phòng tắm</span>
+              <strong id="villaInfoBathrooms">---</strong>
+            </div>
+          </div>
+
+          <div class="villa-info-text">
+            <h3>Địa chỉ</h3>
+            <p id="villaInfoLocation">---</p>
+          </div>
+
+          <div class="villa-info-text">
+            <h3>Mô tả</h3>
+            <p id="villaInfoDescription">---</p>
+          </div>
+
+          <div class="villa-info-text">
+            <h3>Nội quy</h3>
+            <p id="villaInfoRules">---</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("bookingSearchInput");
+    const bookingRows = document.querySelectorAll(".booking-row");
+
+    const overlay = document.getElementById("bookingDetailOverlay");
+    const closeBtn = document.getElementById("closeBookingDetailModal");
+
+    const confirmForm = document.getElementById("confirmBookingForm");
+    const completeForm = document.getElementById("completeBookingForm");
+    const cancelForm = document.getElementById("cancelBookingForm");
+    const refundForm = document.getElementById("refundBookingForm");
+
+    const openVillaDetailBtn = document.getElementById("openVillaDetailBtn");
+    const villaInfoOverlay = document.getElementById("villaInfoOverlay");
+    const closeVillaInfoModal = document.getElementById("closeVillaInfoModal");
+
+    let currentBookingRow = null;
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value || "---";
+    }
+
+    function openBookingModal(row) {
+      currentBookingRow = row;
+
+      const id = row.dataset.id;
+
+      setText("modalBookingCode", "Đơn " + (row.dataset.bookingCode || ""));
+      setText("modalBookingSub", "Mã đơn: " + (row.dataset.bookingCode || ""));
+
+      setText("detailCustomerName", row.dataset.customerName);
+      setText("detailCustomerPhone", row.dataset.customerPhone);
+      setText("detailCustomerEmail", row.dataset.customerEmail);
+      setText("detailNote", row.dataset.note);
+
+      setText("detailVillaName", row.dataset.villaName);
+      setText("detailVillaType", row.dataset.villaType);
+      setText("detailVillaLocation", row.dataset.villaLocation);
+      setText("detailGuests", row.dataset.guests + " khách");
+
+      setText("detailCheckIn", row.dataset.checkIn);
+      setText("detailCheckOut", row.dataset.checkOut);
+      setText("detailTotalPrice", row.dataset.totalPrice);
+      setText("detailStatus", ({pending:"Chờ duyệt",expired:"Hết hạn giữ chỗ",confirmed:"Đã duyệt",completed:"Hoàn tất",cancelled:"Đã hủy"})[row.dataset.status] || row.dataset.status);
+      setText("detailPaymentStatus", row.dataset.paymentLabel);
+      setText("detailPaymentMethod", row.dataset.paymentMethod);
+
+      const paidForm = document.getElementById("paidBookingForm");
+      paidForm.action = "/admin/bookings/paid/" + id;
+      paidForm.hidden = ["paid","not_required"].includes(row.dataset.paymentStatus) || !["confirmed","completed"].includes(row.dataset.status);
+      confirmForm.hidden = row.dataset.status !== "pending";
+      completeForm.hidden = row.dataset.status !== "confirmed" || row.dataset.departure > "<%= today %>";
+      cancelForm.hidden = !["pending","confirmed"].includes(row.dataset.status);
+      confirmForm.action = "/admin/bookings/confirm/" + id;
+      completeForm.action = "/admin/bookings/complete/" + id;
+      cancelForm.action = "/admin/bookings/cancel/" + id;
+      refundForm.action = "/admin/bookings/refund/" + id;
+      refundForm.hidden = row.dataset.status !== "cancelled" || !["paid","refund_pending"].includes(row.dataset.paymentStatus);
+
+      overlay.classList.add("active");
+    }
+
+    function closeBookingModal() {
+      overlay.classList.remove("active");
+    }
+
+    function openVillaInfoModal() {
+      if (!currentBookingRow) {
+        alert("Vui lòng chọn một đơn đặt phòng trước.");
+        return;
+      }
+
+      setText("villaInfoName", currentBookingRow.dataset.villaName || "Chi tiết villa");
+      setText(
+        "villaInfoSub",
+        "Thông tin chi tiết của villa trong đơn " + (currentBookingRow.dataset.bookingCode || "")
+      );
+
+      const villaImage = document.getElementById("villaInfoImage");
+      if (villaImage) {
+        villaImage.src = currentBookingRow.dataset.villaImage || "/assets/images/property-01.jpg";
+      }
+
+      setText("villaInfoType", currentBookingRow.dataset.villaType);
+      setText("villaInfoStatus", currentBookingRow.dataset.villaStatus);
+      setText("villaInfoPrice", currentBookingRow.dataset.villaPrice);
+      setText("villaInfoWeekendPrice", currentBookingRow.dataset.villaWeekendPrice);
+      setText("villaInfoArea", currentBookingRow.dataset.villaArea);
+      setText("villaInfoMaxGuests", currentBookingRow.dataset.villaMaxGuests + " khách");
+      setText("villaInfoBedrooms", currentBookingRow.dataset.villaBedrooms);
+      setText("villaInfoBathrooms", currentBookingRow.dataset.villaBathrooms);
+      setText("villaInfoLocation", currentBookingRow.dataset.villaLocation);
+      setText("villaInfoDescription", currentBookingRow.dataset.villaDescription);
+      setText("villaInfoRules", currentBookingRow.dataset.villaRules);
+
+      villaInfoOverlay.classList.add("active");
+    }
+
+    function closeVillaInfo() {
+      villaInfoOverlay.classList.remove("active");
+    }
+
+    bookingRows.forEach(function (row) {
+      row.querySelector(".booking-open").addEventListener("click", () => openBookingModal(row));
+      row.addEventListener("dblclick", function () {
+        openBookingModal(row);
+      });
+    });
+
+    document.querySelectorAll(".delete-booking-form").forEach(function (form) {
+      form.addEventListener("dblclick", function (event) {
+        event.stopPropagation();
+      });
+
+      form.addEventListener("click", function (event) {
+        event.stopPropagation();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        const keyword = this.value.trim().toLowerCase();
+
+        bookingRows.forEach(function (row) {
+          const searchText = row.dataset.search || "";
+
+          if (searchText.includes(keyword)) {
+            row.style.display = "";
+          } else {
+            row.style.display = "none";
+          }
+        });
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closeBookingModal);
+    }
+
+    if (overlay) {
+      overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) {
+          closeBookingModal();
+        }
+      });
+    }
+
+    if (openVillaDetailBtn) {
+      openVillaDetailBtn.addEventListener("click", openVillaInfoModal);
+    }
+
+    if (closeVillaInfoModal) {
+      closeVillaInfoModal.addEventListener("click", closeVillaInfo);
+    }
+
+    if (villaInfoOverlay) {
+      villaInfoOverlay.addEventListener("click", function (event) {
+        if (event.target === villaInfoOverlay) {
+          closeVillaInfo();
+        }
+      });
+    }
+  });
+</script>
+
+</body>
+</html>

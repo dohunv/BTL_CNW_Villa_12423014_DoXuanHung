@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xác nhận giá đặt phòng | VillaStay</title>
+<link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="/assets/css/fontawesome.css">
+<link rel="stylesheet" href="/assets/css/templatemo-villa-agency.css"></head><body>
+<%- include("../partials/header", { bookingReviewId: id }) %>
+<main class="container py-5">
+  <h1 class="mb-3"><%= quoted === null ? "Xác nhận giá đặt phòng" : "Giá đặt phòng đã thay đổi" %></h1>
+  <p>Đơn chưa được tạo. Vui lòng xem lại tổng tiền trước khi đặt.</p>
+  <h2 class="h4 mt-4"><%= villa.name %></h2>
+  <p><%= form.check_in.split("-").reverse().join("/") %> đến <%= form.check_out.split("-").reverse().join("/") %> · <%= form.guests %> khách</p>
+  <% if (quoted !== null) { %><p>Giá bạn vừa xem: <%= quoted.toLocaleString("vi-VN") %> VNĐ</p><% } %>
+  <p class="mb-3"><strong>Tổng tiền đã gồm thuế: <%= total.toLocaleString("vi-VN") %> VNĐ</strong></p>
+  <form action="/booking/create" method="post">
+    <input type="hidden" name="review_id" value="<%= id %>">
+    <% for (const [name, value] of Object.entries(form)) { %>
+      <input type="hidden" name="<%= name %>" value="<%= value %>">
+    <% } %>
+    <input type="hidden" name="total_price" value="<%= total.toFixed(2) %>">
+    <button class="btn btn-primary" type="submit">Xác nhận đặt với giá <%= total.toLocaleString("vi-VN") %> VNĐ</button>
+    <a class="btn btn-link" href="/villa-detail/<%= villa.id %>?check_in=<%= form.check_in %>&amp;check_out=<%= form.check_out %>&amp;min_guests=<%= form.guests %>">Quay lại villa</a>
+  </form>
+</main>
+<script src="/vendor/jquery/jquery.min.js"></script><script src="/assets/js/owl-carousel.js"></script>
+<script src="/assets/js/custom.js"></script></body></html>

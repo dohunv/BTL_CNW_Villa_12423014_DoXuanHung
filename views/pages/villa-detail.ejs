@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <title><%= typeof title !== "undefined" ? title : "VillaStay - Chi tiết villa" %></title>
+
+  <!-- Bootstrap core CSS -->
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Additional CSS Files -->
+  <link rel="stylesheet" href="/assets/css/fontawesome.css">
+  <link rel="stylesheet" href="/assets/css/templatemo-villa-agency.css">
+  <link rel="stylesheet" href="/assets/css/owl.css">
+  <link rel="stylesheet" href="/assets/css/animate.css">
+  <link rel="stylesheet" href="https://unpkg.com/swiper@7/swiper-bundle.min.css">
+</head>
+
+<body>
+
+  <%- include("../partials/header") %>
+
+  <% 
+    let mainImage = villa && villa.main_image ? villa.main_image : "/assets/images/single-property.jpg";
+
+    if (mainImage && !mainImage.startsWith("/") && !mainImage.startsWith("http")) {
+      mainImage = "/assets/images/" + mainImage;
+    }
+
+    const formatMoney = function(value) {
+      return Number(value || 0).toLocaleString("vi-VN") + " VNĐ";
+    };
+  %>
+
+  <div class="page-heading header-text">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <span class="breadcrumb">
+            <a href="/">Trang chủ</a> / <a href="/villas">Danh sách villa</a> / Chi tiết villa
+          </span>
+          <h3>Chi tiết villa</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="single-property section">
+    <div class="container">
+      <div class="row">
+
+        <div class="col-lg-8">
+          <div class="main-image">
+            <img 
+              src="<%= mainImage %>" 
+              alt="<%= villa.name || 'VillaStay' %>"
+              style="width: 100%; height: 500px; object-fit: cover; border-radius: 10px;"
+            >
+          </div>
+
+          <div class="villa-detail-gallery">
+              <% 
+                const allImages = [];
+
+                if (mainImage) {
+                  allImages.push(mainImage);
+                }
+
+                if (typeof images !== "undefined" && images && images.length > 0) {
+                  images.forEach(function(img) {
+                    let imgPath = img.image_url || "";
+
+                    if (imgPath && !imgPath.startsWith("/") && !imgPath.startsWith("http")) {
+                      imgPath = "/assets/images/" + imgPath;
+                    }
+
+                    if (imgPath && !allImages.includes(imgPath)) {
+                      allImages.push(imgPath);
+                    }
+                  });
+                }
+
+                const visibleImages = allImages.slice(0, 3);
+                const hiddenCount = allImages.length - 3;
+              %>
+
+              <% visibleImages.forEach(function(imageUrl, index) { %>
+                <button 
+                  type="button" 
+                  class="villa-thumb-btn js-open-villa-image-viewer"
+                  data-index="<%= index %>"
+                >
+                  <img src="<%= imageUrl %>" alt="Ảnh villa">
+                </button>
+              <% }) %>
+
+              <% if (hiddenCount > 0) { %>
+                <button 
+                  type="button" 
+                  class="villa-thumb-btn villa-thumb-more js-open-villa-image-viewer"
+                  data-index="3"
+                >
+                  <img src="<%= allImages[3] %>" alt="Ảnh villa">
+                  <span>+<%= hiddenCount %> ảnh</span>
+                </button>
+              <% } %>
+            </div>
+
+            <script id="villaImagesData" type="application/json">
+              <%- JSON.stringify(allImages) %>
+            </script>
+
+          <div class="main-content">
+            <span class="category"><%= villa.type_name || "Villa" %></span>
+            <h4><%= villa.name || "Tên villa đang cập nhật" %></h4>
+            <p>
+              <%= villa.description || "Villa này hiện chưa có mô tả chi tiết. Vui lòng liên hệ VillaStay để biết thêm thông tin." %>
+            </p>
+          </div>
+
+          
+
+          <div class="accordion" id="accordionExample">
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                  Thông tin villa
+                </button>
+              </h2>
+              <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  <strong><%= villa.name %></strong> thuộc nhóm <strong><%= villa.type_name || "Villa" %></strong>, nằm tại 
+                  <strong><%= villa.location || villa.address || "vị trí đang cập nhật" %></strong>.
+                  Villa có diện tích khoảng <strong><%= villa.area || 0 %> m²</strong>, gồm 
+                  <strong><%= villa.bedrooms || 0 %></strong> phòng ngủ, 
+                  <strong><%= villa.bathrooms || 0 %></strong> phòng tắm và phù hợp cho tối đa 
+                  <strong><%= villa.max_guests || 0 %></strong> khách.
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingTwo">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                  Quy trình đặt villa
+                </button>
+              </h2>
+              <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  Quý khách chọn ngày nhận phòng, ngày trả phòng, nhập thông tin liên hệ và gửi yêu cầu đặt villa. Nhân viên VillaStay sẽ kiểm tra tình trạng villa và liên hệ lại để xác nhận đơn đặt phòng.
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                  Quy định lưu trú
+                </button>
+              </h2>
+              <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  <%= villa.rules || "Quý khách vui lòng giữ gìn vệ sinh chung, không gây ồn ào quá giờ quy định và tuân thủ các nội quy của villa trong quá trình lưu trú." %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="info-table">
+            <ul>
+              <li>
+                <img src="/assets/images/info-icon-01.png" alt="" style="max-width: 52px;">
+                <h4><%= villa.area || 0 %> m²<br><span>Diện tích</span></h4>
+              </li>
+
+              <li>
+                <img src="/assets/images/info-icon-02.png" alt="" style="max-width: 52px;">
+                <h4><%= villa.bedrooms || 0 %> phòng ngủ<br><span>Tối đa <%= villa.max_guests || 0 %> khách</span></h4>
+              </li>
+
+              <li>
+                <img src="/assets/images/info-icon-03.png" alt="" style="max-width: 52px;">
+                <h4><b id="nightlyRate"><% if (quote && quote.low !== quote.high) { %><%= quote.low.toLocaleString("vi-VN") %> – <% } %><%= formatMoney(quote ? quote.high : villa.price_per_night) %></b><br><span>Giá thuê / đêm</span></h4>
+              </li>
+
+              <li>
+                <img src="/assets/images/info-icon-04.png" alt="" style="max-width: 52px;">
+                <h4>
+                  <b id="stayStatus"><%= available === null ? "Chọn ngày để kiểm tra" : available ? "Còn trống" : "Đã có đơn trong khoảng ngày này" %></b>
+                  <br><span>Trạng thái</span>
+                </h4>
+              </li>
+            </ul>
+          </div>
+
+          <div class="villa-side-booking-btn">
+            <button type="button" class="js-open-booking-modal">
+              <i class="fa fa-calendar"></i>
+              <span data-book-label="Đặt phòng ngay"><%= available === false ? "Chọn ngày khác" : "Đặt phòng ngay" %></span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="section best-deal">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4">
+          <div class="section-heading">
+            <h6>| Thông tin thêm</h6>
+            <h2>Một số thông tin bạn có thể quan tâm</h2>
+          </div>
+        </div>
+
+        <div class="col-lg-12">
+          <div class="tabs-content">
+            <div class="row">
+              <div class="nav-wrapper">
+                <ul class="nav nav-tabs" role="tablist">
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab" aria-controls="info" aria-selected="true">Thông tin</button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="price-tab" data-bs-toggle="tab" data-bs-target="#price" type="button" role="tab" aria-controls="price" aria-selected="false">Giá</button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="rules-tab" data-bs-toggle="tab" data-bs-target="#rules" type="button" role="tab" aria-controls="rules" aria-selected="false">Nội quy</button>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info-tab">
+                  <div class="row">
+                    <div class="col-lg-3">
+                      <div class="info-table">
+                        <ul>
+                          <li>Diện tích <span><%= villa.area || 0 %> m²</span></li>
+                          <li>Phòng ngủ <span><%= villa.bedrooms || 0 %></span></li>
+                          <li>Phòng tắm <span><%= villa.bathrooms || 0 %></span></li>
+                          <li>Khách tối đa <span><%= villa.max_guests || 0 %></span></li>
+                          <li>Nhóm villa <span><%= villa.type_name || "Villa" %></span></li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                      <img src="<%= mainImage %>" alt="<%= villa.name %>" style="width: 100%; height: 320px; object-fit: cover; border-radius: 10px;">
+                    </div>
+
+                    <div class="col-lg-3">
+                      <h4>Thông tin chi tiết</h4>
+                      <p><%= villa.description || "Thông tin chi tiết của villa đang được cập nhật." %></p>
+                      <div class="icon-button">
+                        <button type="button" class="js-open-booking-modal">
+                          <i class="fa fa-calendar"></i> <span data-book-label="Đặt villa"><%= available === false ? "Chọn ngày khác" : "Đặt villa" %></span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tab-pane fade" id="price" role="tabpanel" aria-labelledby="price-tab">
+                  <div class="row">
+                    <div class="col-lg-3">
+                      <div class="info-table">
+                        <ul>
+                          <li>Ngày thường <span><%= formatMoney(villa.price_per_night) %></span></li>
+                          <li>Cuối tuần <span><%= formatMoney(villa.weekend_price ?? villa.price_per_night) %></span></li>
+                          <li>Đơn vị tính <span>Đêm</span></li>
+                          <li>Thanh toán <span>Toàn bộ tiền đơn</span></li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                      <img src="<%= mainImage %>" alt="<%= villa.name %>" style="width: 100%; height: 320px; object-fit: cover; border-radius: 10px;">
+                    </div>
+
+                    <div class="col-lg-3">
+                      <h4>Thông tin giá</h4>
+                      <p>Tổng tiền gồm các đêm lưu trú và thuế 10%. Đơn chờ duyệt được giữ chỗ tối đa 24 giờ. Nếu đơn đã thu tiền được hủy, nhân viên sẽ đối soát và hoàn lại toàn bộ khoản đã thu.</p>
+                      <div class="icon-button">
+                      <button type="button" class="js-open-booking-modal">
+                        <i class="fa fa-calendar"></i> <span data-book-label="Đặt villa"><%= available === false ? "Chọn ngày khác" : "Đặt villa" %></span>
+                      </button>
+                    </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tab-pane fade" id="rules" role="tabpanel" aria-labelledby="rules-tab">
+                  <div class="row">
+                    <div class="col-lg-3">
+                      <div class="info-table">
+                        <ul>
+                          <li>Nhận phòng <span>14:00</span></li>
+                          <li>Trả phòng <span>12:00</span></li>
+                          <li>Hỗ trợ <span>24/7</span></li>
+                          <li>Hoàn tiền <span>Đối soát thủ công</span></li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                      <img src="<%= mainImage %>" alt="<%= villa.name %>" style="width: 100%; height: 320px; object-fit: cover; border-radius: 10px;">
+                    </div>
+
+                    <div class="col-lg-3">
+                      <h4>Quy định lưu trú</h4>
+                      <p><%= villa.rules || "Quý khách vui lòng tuân thủ nội quy lưu trú, giữ gìn tài sản chung và liên hệ nhân viên hỗ trợ khi cần thiết." %></p>
+                      <div class="icon-button">
+                        <button type="button" class="js-open-booking-modal">
+                        <i class="fa fa-calendar"></i> <span data-book-label="Đặt villa"><%= available === false ? "Chọn ngày khác" : "Đặt villa" %></span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <!-- MODAL ĐẶT VILLA -->
+  <div class="booking-modal-overlay" id="bookingModalOverlay">
+    <div class="booking-modal">
+      <button type="button" class="booking-modal-close" id="closeBookingModal">
+        &times;
+      </button>
+
+      <form action="/booking/create" method="POST" class="booking-form">
+        <input type="hidden" name="villa_id" value="<%= villa.id %>">
+        <input type="hidden" name="total_price" id="bookingTotalPriceInput">
+
+        <div class="booking-left">
+          <p id="bookingNotice" role="status" aria-live="polite"></p>
+          <div class="booking-login-note">
+            <% if (typeof currentUser !== "undefined" && currentUser) { %>
+              Đăng nhập với tên <strong><%= currentUser.full_name || currentUser.email %></strong>
+            <% } else { %>
+              Bạn chưa đăng nhập. Vui lòng nhập thông tin để đặt villa.
+            <% } %>
+          </div>
+
+          <div class="booking-section">
+            <h3>Liên hệ đặt chỗ</h3>
+            <p>Đơn chờ duyệt giữ chỗ 24 giờ. Nhập thông tin để nhân viên liên hệ xác nhận.</p>
+
+            <div class="booking-grid">
+              <div class="booking-field full">
+                <label>Họ tên <span>*</span></label>
+                <input 
+                  type="text" 
+                  name="customer_name" 
+                  value="<%= currentUser ? (currentUser.full_name || '') : '' %>" 
+                  placeholder="Nhập họ tên của bạn"
+                  required
+                >
+              </div>
+
+              <div class="booking-field">
+                <label>Điện thoại di động <span>*</span></label>
+                <input 
+                  type="text" 
+                  name="customer_phone" 
+                  value="<%= currentUser ? (currentUser.phone || '') : '' %>"
+                  placeholder="Nhập số điện thoại"
+                  required
+                >
+              </div>
+
+              <div class="booking-field">
+                <label>Email <span>*</span></label>
+                <input 
+                  type="email" 
+                  name="customer_email" 
+                  value="<%= currentUser ? (currentUser.email || '') : '' %>"
+                  placeholder="Nhập email"
+                  required
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="booking-section">
+            <h3>Thông tin lưu trú</h3>
+            <p>Vui lòng chọn ngày thuê và số lượng khách.</p>
+
+            <div class="booking-grid">
+              <div class="booking-field">
+                <label>Ngày nhận phòng <span>*</span></label>
+                <input type="date" name="check_in" id="checkInInput" min="<%= today %>" value="<%= checkIn %>" required>
+              </div>
+
+              <div class="booking-field">
+                <label>Ngày trả phòng <span>*</span></label>
+                <input type="date" name="check_out" id="checkOutInput" min="<%= today %>" value="<%= checkOut %>" required>
+              </div>
+
+              <div class="booking-field">
+                <label>Số khách <span>*</span></label>
+                <input 
+                  type="number" 
+                  name="guests" 
+                  id="guestsInput"
+                  min="1" 
+                  max="<%= villa.max_guests || 1 %>"
+                  value="<%= guests %>"
+                  required
+                >
+              </div>
+
+              <div class="booking-field">
+                <label>Phương thức thanh toán</label>
+                <select name="payment_method">
+                  <option value="cash">Thanh toán sau / tiền mặt</option>
+                  <option value="bank_transfer">Chuyển khoản (nhân viên đối soát)</option>
+                  <option value="momo">MoMo (nhân viên đối soát)</option>
+                </select>
+              </div>
+
+              <div class="booking-field full">
+                <label>Ghi chú</label>
+                <textarea name="note" placeholder="Ví dụ: Tôi muốn nhận phòng sớm, cần tư vấn thêm..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-right">
+          <div class="booking-summary-card">
+            <h3><%= villa.name %></h3>
+
+            <div class="booking-villa-info">
+              <p><strong>Địa điểm:</strong> <%= villa.location || villa.address || "Đang cập nhật" %></p>
+              <p><strong>Loại villa:</strong> <%= villa.type_name || "Villa" %></p>
+              <p><strong>Tối đa:</strong> <%= villa.max_guests || 0 %> khách</p>
+            </div>
+
+            <div class="booking-date-box">
+              <div>
+                <span>Nhận phòng</span>
+                <strong id="summaryCheckIn">Chưa chọn</strong>
+                <small>Từ 14:00</small>
+              </div>
+
+              <div class="booking-night">
+                <span id="summaryNights">0 đêm</span>
+                <i class="fa fa-arrow-right"></i>
+              </div>
+
+              <div>
+                <span>Trả phòng</span>
+                <strong id="summaryCheckOut">Chưa chọn</strong>
+                <small>Trước 12:00</small>
+              </div>
+            </div>
+
+            <div class="booking-price-detail">
+              <h4>Chi tiết giá</h4>
+
+              <div class="price-row">
+                <span>Giá ngày thường / đêm</span>
+                <strong>
+                  <%= Number(villa.price_per_night || 0).toLocaleString("vi-VN") %> VNĐ
+                </strong>
+              </div>
+
+              <div class="price-row">
+                <span>Giá cuối tuần / đêm</span>
+                <strong>
+                  <%= Number(villa.weekend_price ?? villa.price_per_night ?? 0).toLocaleString("vi-VN") %> VNĐ
+                </strong>
+              </div>
+
+              <div class="price-row">
+                <span>Số đêm</span>
+                <strong id="priceNightText">0</strong>
+              </div>
+
+              <div class="price-row">
+                <span>Tạm tính</span>
+                <strong id="subTotalText">0 VNĐ</strong>
+              </div>
+
+              <div class="price-row">
+                <span>Thuế và phí</span>
+                <strong id="taxText">0 VNĐ</strong>
+              </div>
+
+              <div class="price-total">
+                <span>Tổng cộng</span>
+                <strong id="totalPriceText">0 VNĐ</strong>
+              </div>
+            </div>
+
+            <button type="submit" class="booking-submit-btn" aria-describedby="bookingNotice" disabled>
+              Xác nhận đặt villa
+            </button>
+
+            <p class="booking-policy-note">
+              Đơn đặt villa sẽ ở trạng thái chờ xác nhận. Nhân viên VillaStay sẽ liên hệ lại với bạn.
+            </p>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- MODAL XEM ẢNH VILLA -->
+    <div class="villa-image-viewer" id="villaImageViewer">
+      <div class="villa-image-viewer-box">
+        <button type="button" class="villa-viewer-close" id="villaViewerClose">
+          &times;
+        </button>
+
+        <button type="button" class="villa-viewer-nav villa-viewer-prev" id="villaViewerPrev">
+          ‹
+        </button>
+
+        <img id="villaViewerImage" alt="Ảnh villa">
+
+        <button type="button" class="villa-viewer-nav villa-viewer-next" id="villaViewerNext">
+          ›
+        </button>
+
+        <div class="villa-viewer-counter" id="villaViewerCounter">
+          1 / 1
+        </div>
+      </div>
+    </div>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const dataEl = document.getElementById("villaImagesData");
+      const viewer = document.getElementById("villaImageViewer");
+      const viewerImage = document.getElementById("villaViewerImage");
+      const counter = document.getElementById("villaViewerCounter");
+      const closeBtn = document.getElementById("villaViewerClose");
+      const prevBtn = document.getElementById("villaViewerPrev");
+      const nextBtn = document.getElementById("villaViewerNext");
+      const openButtons = document.querySelectorAll(".js-open-villa-image-viewer");
+
+      let images = [];
+      let currentIndex = 0;
+
+      if (dataEl) {
+        try {
+          images = JSON.parse(dataEl.textContent || "[]");
+        } catch (error) {
+          images = [];
+        }
+      }
+
+      function updateViewer() {
+        if (!viewerImage || images.length === 0) return;
+
+        viewerImage.src = images[currentIndex];
+
+        if (counter) {
+          counter.textContent = (currentIndex + 1) + " / " + images.length;
+        }
+      }
+
+      function openViewer(index) {
+        if (!viewer || images.length === 0) return;
+
+        currentIndex = Number(index || 0);
+
+        if (currentIndex >= images.length) {
+          currentIndex = 0;
+        }
+
+        updateViewer();
+        viewer.classList.add("active");
+      }
+
+      function closeViewer() {
+        if (viewer) {
+          viewer.classList.remove("active");
+        }
+      }
+
+      openButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          openViewer(this.dataset.index);
+        });
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener("click", closeViewer);
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener("click", function () {
+          if (images.length === 0) return;
+
+          currentIndex = (currentIndex - 1 + images.length) % images.length;
+          updateViewer();
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener("click", function () {
+          if (images.length === 0) return;
+
+          currentIndex = (currentIndex + 1) % images.length;
+          updateViewer();
+        });
+      }
+
+      if (viewer) {
+        viewer.addEventListener("click", function (event) {
+          if (event.target === viewer) {
+            closeViewer();
+          }
+        });
+      }
+    });
+  </script>
+  <footer class="footer-no-gap">
+    <div class="container">
+      <div class="col-lg-12">
+        <p>Copyright © 2026 VillaStay. Website đặt villa nghỉ dưỡng.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/vendor/jquery/jquery.min.js"></script>
+  <script src="/vendor/bootstrap/js/bootstrap.min.js"></script>
+  <script src="/assets/js/isotope.min.js"></script>               
+  <script src="/assets/js/owl-carousel.js"></script>
+  <script src="/assets/js/counter.js"></script>
+  <script src="/assets/js/custom.js"></script>
+  <script src="/assets/js/stay-pricing.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const openButtons = document.querySelectorAll(".js-open-booking-modal");
+      const modalOverlay = document.getElementById("bookingModalOverlay");
+      const closeBtn = document.getElementById("closeBookingModal");
+
+      const checkInInput = document.getElementById("checkInInput");
+      const checkOutInput = document.getElementById("checkOutInput");
+
+      const summaryCheckIn = document.getElementById("summaryCheckIn");
+      const summaryCheckOut = document.getElementById("summaryCheckOut");
+      const summaryNights = document.getElementById("summaryNights");
+
+      const priceNightText = document.getElementById("priceNightText");
+      const subTotalText = document.getElementById("subTotalText");
+      const taxText = document.getElementById("taxText");
+      const totalPriceText = document.getElementById("totalPriceText");
+      const totalPriceInput = document.getElementById("bookingTotalPriceInput");
+
+      const rates = { price_per_night: Number("<%= villa.price_per_night %>"), weekend_price: Number("<%= villa.weekend_price ?? villa.price_per_night %>") };
+      const submit = modalOverlay.querySelector("button[type=submit]");
+      const notice = document.getElementById("bookingNotice");
+      const stayStatus = document.getElementById("stayStatus");
+      let calendarRequest = 0;
+
+      function formatMoney(value) {
+        return Number(value || 0).toLocaleString("vi-VN") + " VNĐ";
+      }
+
+      function formatDate(value) {
+        if (!value) return "Chưa chọn";
+
+        const date = new Date(value + "T00:00:00");
+
+        return date.toLocaleDateString("vi-VN", {
+          weekday: "long",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric"
+        });
+      }
+
+      async function updateSummary() {
+        const request = ++calendarRequest;
+        const start = checkInInput.value, end = checkOutInput.value;
+        const valid = start && end && checkInInput.validity.valid && checkOutInput.validity.valid && end > start;
+        const quote = valid ? window.stayPricing.quote(rates, start, end) : null;
+        submit.disabled = true;
+        summaryCheckIn.textContent = formatDate(start);
+        summaryCheckOut.textContent = formatDate(end);
+        summaryNights.textContent = (quote?.nights || 0) + " đêm";
+        priceNightText.textContent = quote?.nights || 0;
+        subTotalText.textContent = quote ? formatMoney(quote.subTotal) : "—";
+        taxText.textContent = quote ? formatMoney(quote.tax) : "—";
+        totalPriceText.textContent = quote?.total != null ? formatMoney(quote.total) : "—";
+        totalPriceInput.value = quote?.total != null ? quote.total.toFixed(2) : "";
+        const range = quote && quote.low !== quote.high ? quote.low.toLocaleString("vi-VN") + " – " : "";
+        document.getElementById("nightlyRate").textContent = range + formatMoney(quote ? quote.high : rates.price_per_night);
+        if (!quote) {
+          stayStatus.textContent = "Chọn ngày để kiểm tra";
+          notice.textContent = "Vui lòng chọn ngày nhận và trả phòng hợp lệ.";
+          return;
+        }
+        const overflow = quote.total === null;
+        const limitMessage = "Tổng tiền vượt giới hạn cho một đơn. Vui lòng chọn kỳ ở ngắn hơn hoặc liên hệ để được tư vấn.";
+        stayStatus.textContent = "Đang kiểm tra lịch…";
+        notice.textContent = overflow ? limitMessage : stayStatus.textContent;
+        try {
+          const dates = new URLSearchParams({ check_in: start, check_out: end });
+          const response = await fetch("/villa-detail/<%= villa.id %>/availability?" + dates);
+          if (!response.ok) throw new Error();
+          const { available } = await response.json();
+          if (request !== calendarRequest) return;
+          stayStatus.textContent = available ? "Còn trống" : "Đã có đơn trong khoảng ngày này";
+          notice.textContent = !available ? "Villa đã có đơn trong khoảng ngày này. Vui lòng chọn ngày khác." : overflow ? limitMessage : "";
+          submit.disabled = !available || overflow;
+          for (const label of document.querySelectorAll("[data-book-label]")) {
+            label.textContent = available ? label.dataset.bookLabel : "Chọn ngày khác";
+          }
+        } catch {
+          if (request !== calendarRequest) return;
+          stayStatus.textContent = "Chưa kiểm tra được lịch";
+          notice.textContent = "Chưa kiểm tra được lịch. Vui lòng mở lại form để thử lại.";
+        }
+      }
+
+      function openModal() {
+        modalOverlay.classList.add("active");
+
+        if (!checkInInput.value) checkInInput.value = checkInInput.min;
+        syncCheckout();
+        updateSummary();
+      }
+
+      function syncCheckout() {
+        if (!checkInInput.value) return;
+        const next = new Date(checkInInput.value + "T00:00:00Z");
+        next.setUTCDate(next.getUTCDate() + 1);
+        checkOutInput.min = next.toISOString().slice(0,10);
+        if (checkOutInput.value < checkOutInput.min) checkOutInput.value = checkOutInput.min;
+      }
+
+      function closeModal() {
+        modalOverlay.classList.remove("active");
+      }
+
+      openButtons.forEach(function (button) {
+        button.addEventListener("click", openModal);
+      });
+
+      closeBtn.addEventListener("click", closeModal);
+
+      modalOverlay.addEventListener("click", function (event) {
+        if (event.target === modalOverlay) {
+          closeModal();
+        }
+      });
+
+      checkInInput.addEventListener("change", () => { syncCheckout(); updateSummary(); });
+      checkOutInput.addEventListener("change", updateSummary);
+    });
+  </script>
+</body>
+</html>

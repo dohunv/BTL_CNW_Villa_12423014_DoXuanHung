@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đơn đặt phòng của tôi | VillaStay</title>
+<link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="/assets/css/fontawesome.css">
+<link rel="stylesheet" href="/assets/css/templatemo-villa-agency.css"></head><body>
+<%- include("../partials/header") %>
+<main class="container py-5"><h1 class="mb-4">Đơn đặt phòng của tôi</h1>
+<% const statusLabel = {pending:"Chờ duyệt",expired:"Hết hạn giữ chỗ",confirmed:"Đã duyệt",completed:"Hoàn tất",cancelled:"Đã hủy"}; %>
+<% if (!orders.length) { %><p>Bạn chưa có đơn đặt phòng với tài khoản này.</p><a href="/villas">Tìm villa</a><% } %>
+<% orders.forEach(order => { %>
+<article class="border rounded p-3 mb-3"><h2 class="h5"><%= order.villa_name || "Villa đã lưu trữ" %></h2>
+<% if (order.villa_location) { %><p><%= order.villa_location %></p><% } %>
+<p>Mã đơn <strong><%= order.booking_code %></strong></p>
+<p>Nhận phòng <%= order.arrival.split("-").reverse().join("/") %> · Trả phòng <%= order.departure.split("-").reverse().join("/") %> · <%= order.guests %> khách</p>
+<p><%= Number(order.total_price).toLocaleString("vi-VN") %> VNĐ · <%= statusLabel[order.status] || order.status %> · <%= paymentLabels[order.payment_status] || order.payment_status %></p>
+<% if (["pending","confirmed"].includes(order.status) && order.arrival > today) { %>
+<form method="post" action="/my-bookings/<%= order.id %>/cancel" onsubmit="return confirm('Hủy đơn đặt phòng này?')"><button class="btn btn-outline-danger btn-sm">Hủy đơn</button></form><% } %>
+</article><% }) %></main>
+<script src="/vendor/jquery/jquery.min.js"></script><script src="/assets/js/owl-carousel.js"></script>
+<script src="/assets/js/custom.js"></script></body></html>

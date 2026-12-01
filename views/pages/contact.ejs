@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <title>VillaStay - Liên hệ</title>
+
+  <!-- Bootstrap core CSS -->
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Additional CSS Files -->
+  <link rel="stylesheet" href="/assets/css/fontawesome.css">
+  <link rel="stylesheet" href="/assets/css/templatemo-villa-agency.css">
+  <link rel="stylesheet" href="/assets/css/owl.css">
+  <link rel="stylesheet" href="/assets/css/animate.css">
+  <link rel="stylesheet" href="https://unpkg.com/swiper@7/swiper-bundle.min.css">
+</head>
+
+<body>
+
+  <%- include("../partials/header") %>
+
+  <div class="page-heading header-text">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <span class="breadcrumb">
+            <a href="/">Trang chủ</a> / Liên hệ
+          </span>
+          <h3>Liên hệ</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="contact-page section">
+    <div class="container">
+      <div class="row">
+
+        <div class="col-lg-6">
+          <div class="section-heading">
+            <h6>| Liên hệ</h6>
+            <h2>Cần tư vấn villa phù hợp?</h2>
+          </div>
+
+          <p>
+            Hãy gửi thông tin liên hệ nếu bạn cần tư vấn chọn villa, kiểm tra ngày còn trống
+            hoặc hỗ trợ đặt phòng. Chúng tôi sẽ phản hồi trong thời gian sớm nhất.
+          </p>
+
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="item phone">
+                <img src="/assets/images/phone-icon.png" alt="Số điện thoại" style="max-width: 52px;">
+                <h6>
+                  0987-411-846
+                  <br>
+                  <span>Số điện thoại</span>
+                </h6>
+              </div>
+            </div>
+
+            <div class="col-lg-12">
+              <div class="item email">
+                <img src="/assets/images/email-icon.png" alt="Email hỗ trợ" style="max-width: 52px;">
+                <h6>
+                  dohun1811@gmail.com
+                  <br>
+                  <span>Email hỗ trợ</span>
+                </h6>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+
+          <% if (typeof success !== "undefined" && success == 1) { %>
+            <div class="alert alert-success" style="margin-bottom: 20px;">
+              Gửi liên hệ thành công! Chúng tôi sẽ phản hồi bạn sớm nhất.
+            </div>
+          <% } %>
+
+          <form id="contact-form" action="/contact" method="POST">
+            <div class="row">
+
+              <div class="col-lg-12">
+                <fieldset>
+                  <label for="full_name">Họ và tên</label>
+                  <input
+                    type="text"
+                    name="full_name"
+                    id="full_name"
+                    placeholder="Nhập họ tên của bạn..."
+                    autocomplete="name"
+                    required
+                  >
+                </fieldset>
+              </div>
+
+              <div class="col-lg-12">
+                <fieldset>
+                  <label for="email">Email</label>
+                  <input
+                    type="email"
+                    name="email"
+                    id="email"
+                    placeholder="Nhập email của bạn..."
+                    autocomplete="email"
+                    required
+                  >
+                </fieldset>
+              </div>
+
+              <div class="col-lg-12">
+                <fieldset>
+                  <label for="phone">Số điện thoại</label>
+                  <input
+                    type="text"
+                    name="phone"
+                    id="phone"
+                    placeholder="Nhập số điện thoại của bạn..."
+                    autocomplete="tel"
+                  >
+                </fieldset>
+              </div>
+
+              <div class="col-lg-12">
+                <fieldset>
+                  <label for="subject">Chủ đề</label>
+                  <input
+                    type="text"
+                    name="subject"
+                    id="subject"
+                    placeholder="Bạn cần tư vấn gì?"
+                    required
+                  >
+                </fieldset>
+              </div>
+
+              <div class="col-lg-12">
+                <fieldset>
+                  <label for="message">Nội dung</label>
+                  <textarea
+                    name="message"
+                    id="message"
+                    placeholder="Nhập nội dung cần tư vấn..."
+                    required
+                  ></textarea>
+                </fieldset>
+              </div>
+
+              <div class="col-lg-12">
+                <fieldset>
+                  <button type="submit" id="form-submit" class="orange-button">
+                    Gửi liên hệ
+                  </button>
+                </fieldset>
+              </div>
+
+            </div>
+          </form>
+        </div>
+
+        <div class="col-lg-12">
+          <div id="map">
+            <iframe
+              title="Bản đồ khu vực Hưng Yên, Việt Nam" src="https://maps.google.com/maps?q=H%C6%B0ng%20Y%C3%AAn%2C%20Vi%E1%BB%87t%20Nam&amp;t=&amp;z=11&amp;ie=UTF8&amp;iwloc=&amp;output=embed"
+              width="100%"
+              height="500"
+              style="border:0; border-radius: 10px; box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.15);"
+              allowfullscreen=""
+              loading="lazy">
+            </iframe>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="col-lg-12">
+        <p>Copyright © 2026 VillaStay. Website đặt villa nghỉ dưỡng.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/vendor/jquery/jquery.min.js"></script>
+  <script src="/vendor/bootstrap/js/bootstrap.min.js"></script>
+  <script src="/assets/js/isotope.min.js"></script>
+  <script src="/assets/js/owl-carousel.js"></script>
+  <script src="/assets/js/counter.js"></script>
+  <script src="/assets/js/custom.js"></script>
+
+</body>
+</html>

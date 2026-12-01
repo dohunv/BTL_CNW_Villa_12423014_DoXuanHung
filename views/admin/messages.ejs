@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+
+<body>
+<div class="admin-wrapper">
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <h2>VillaStay</h2>
+      <span>Trang quản trị</span>
+    </div>
+
+    <%- include("../partials/admin-menu", { selected: "/admin/messages" }) %>
+  </aside>
+
+  <main class="admin-main">
+    <div class="messenger-admin">
+      <div class="messenger-sidebar">
+        <div class="messenger-title">
+          <h2>Đoạn chat</h2>
+          <span><%= conversations ? conversations.length : 0 %> cuộc trò chuyện</span>
+        </div>
+
+        <div class="messenger-search">
+          <input type="text" id="conversationSearch" placeholder="Tìm kiếm khách hàng...">
+        </div>
+
+        <div class="messenger-tabs">
+          <button type="button" class="active" aria-pressed="true" data-filter="all">Tất cả</button>
+          <button type="button" aria-pressed="false" data-filter="unread">Chưa đọc</button>
+        </div>
+
+        <div class="conversation-list" id="conversationList">
+          <% if (conversations && conversations.length > 0) { %>
+            <% conversations.forEach(function(item, index) { %>
+              <button
+                type="button"
+                class="conversation-item <%= index === 0 ? 'active' : '' %>"
+                data-id="<%= item.id %>"
+                data-unread="<%= item.unread_count %>"
+                data-name="<%= item.user_name || item.guest_name || 'Khách hàng' %>"
+                data-email="<%= item.user_email || item.guest_email || '' %>"
+                data-search="<%= ((item.user_name || item.guest_name || '') + ' ' + (item.user_email || item.guest_email || '')).toLowerCase() %>"
+              >
+                <div class="conversation-avatar">
+                  <%= (item.user_name || item.guest_name || 'K').charAt(0).toUpperCase() %>
+                </div>
+
+                <div class="conversation-content">
+                  <div class="conversation-row">
+                    <strong><%= item.user_name || item.guest_name || "Khách hàng" %></strong>
+                    <small>
+                      <%= item.updated_at ? new Date(item.updated_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "" %>
+                    </small>
+                  </div>
+
+                  <p>
+                    <%= item.last_message || "Chưa có tin nhắn" %>
+                  </p>
+                </div>
+
+                <% if (item.unread_count > 0) { %>
+                  <span class="conversation-badge"><%= item.unread_count %></span>
+                <% } %>
+              </button>
+            <% }) %>
+            <p class="empty-conversation" id="noMatchingConversations" hidden>Không có cuộc trò chuyện phù hợp.</p>
+          <% } else { %>
+            <div class="empty-conversation">
+              Chưa có cuộc trò chuyện nào.
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="messenger-chat">
+        <div class="messenger-chat-header">
+          <div class="chat-customer-info">
+            <div class="chat-customer-avatar" id="chatCustomerAvatar">?</div>
+            <div>
+              <h3 id="chatCustomerName">Chọn một khách hàng</h3>
+              <p id="chatCustomerEmail">Chưa có cuộc trò chuyện nào được chọn</p>
+            </div>
+          </div>
+
+          <div class="chat-header-actions">
+            <span class="online-dot"></span>
+            <span>Đang hoạt động</span>
+          </div>
+        </div>
+
+        <div class="messenger-chat-body" id="adminChatBody">
+          <div class="empty-chat-box">
+            Chọn một cuộc trò chuyện bên trái để bắt đầu nhắn tin với khách hàng.
+          </div>
+        </div>
+
+        <form class="messenger-chat-footer" id="adminChatForm">
+          <input type="text" id="adminChatInput" placeholder="Nhập tin nhắn phản hồi..." autocomplete="off" disabled>
+          <button type="submit" disabled>Gửi</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  let selected = null;
+  let loadVersion = 0;
+  let ready = false;
+  let filter = "all";
+  const drafts = new Map();
+  const sending = new Set();
+
+  const conversationButtons = document.querySelectorAll(".conversation-item");
+  const chatBody = document.getElementById("adminChatBody");
+  const chatForm = document.getElementById("adminChatForm");
+  const chatInput = document.getElementById("adminChatInput");
+  const chatCustomerName = document.getElementById("chatCustomerName");
+  const chatCustomerEmail = document.getElementById("chatCustomerEmail");
+  const chatCustomerAvatar = document.getElementById("chatCustomerAvatar");
+  const searchInput = document.getElementById("conversationSearch");
+
+  function renderMessage(msg) {
+    const wrapper = document.createElement("div");
+
+    if (msg.sender_type === "admin") {
+      wrapper.className = "messenger-message messenger-message-admin";
+    } else if (msg.sender_type === "ai") {
+      wrapper.className = "messenger-message messenger-message-ai";
+    } else {
+      wrapper.className = "messenger-message messenger-message-customer";
+    }
+
+    const bubble = document.createElement("div");
+    bubble.className = "messenger-bubble";
+
+    const label = document.createElement("strong");
+
+    if (msg.sender_type === "admin") {
+      label.textContent = "Admin";
+    } else if (msg.sender_type === "ai") {
+      label.textContent = "AI VillaStay";
+    } else {
+      label.textContent = "Khách hàng";
+    }
+
+    const content = document.createElement("p");
+    content.textContent = msg.message;
+
+    const time = document.createElement("small");
+    time.textContent = msg.created_at
+      ? new Date(msg.created_at).toLocaleString("vi-VN")
+      : "";
+
+    bubble.appendChild(label);
+    bubble.appendChild(content);
+    bubble.appendChild(time);
+
+    wrapper.appendChild(bubble);
+    chatBody.appendChild(wrapper);
+  }
+
+  function updateComposer() {
+    const disabled = !ready || sending.has(selected);
+    chatInput.disabled = disabled;
+    chatForm.querySelector("button").disabled = disabled;
+  }
+
+  function filterList() {
+    const keyword = searchInput.value.trim().toLowerCase();
+    let visible = 0;
+    for (const button of conversationButtons) {
+      const matches = button.dataset.search.includes(keyword) &&
+        (filter === "all" || Number(button.dataset.unread) > 0);
+      button.style.display = matches ? "" : "none";
+      if (matches) visible++;
+    }
+    const empty = document.getElementById("noMatchingConversations");
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  function updatePreview(button, id, message, time) {
+    if (Number(button.dataset.lastId || 0) > id) return;
+    button.dataset.lastId = id;
+    button.querySelector(".conversation-content p").textContent = message;
+    button.querySelector("small").textContent = new Date(time).toLocaleTimeString("vi-VN", {hour:"2-digit", minute:"2-digit"});
+  }
+
+  async function loadMessages(button) {
+    const version = ++loadVersion;
+    const url = "/admin/messages/" + button.dataset.id;
+    try {
+      const response = await fetch(url + "?preview=1", {cache:"no-store"});
+      const result = await response.json();
+      if (version !== loadVersion) return;
+      if (!response.ok || !result.success) throw new Error("Không tải được tin nhắn");
+      chatBody.replaceChildren();
+      for (const msg of result.messages) renderMessage(msg);
+      const last = result.messages.at(-1);
+      if (last) updatePreview(button, last.id, last.message, last.created_at);
+      else chatBody.textContent = "Cuộc trò chuyện chưa có tin nhắn.";
+      chatBody.scrollTop = chatBody.scrollHeight;
+      ready = true;
+      updateComposer();
+      const ids = result.messages.filter(msg => msg.sender_type === "customer" && !msg.is_read).map(msg => msg.id);
+      if (ids.length) {
+        const read = await fetch(url + "/read", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ids})});
+        if (!read.ok) return;
+      }
+      button.dataset.unread = "0";
+      button.querySelector(".conversation-badge")?.remove();
+      filterList();
+    } catch (error) {
+      if (version === loadVersion && !ready) chatBody.textContent = "Không tải được tin nhắn. Chọn lại cuộc trò chuyện để thử lại.";
+    }
+  }
+
+  conversationButtons.forEach(function(button) {
+    button.addEventListener("click", async function() {
+      if (selected) drafts.set(selected, chatInput.value);
+      selected = button;
+      chatInput.value = drafts.get(button) || "";
+      ready = false;
+      updateComposer();
+      chatBody.textContent = "Đang tải tin nhắn…";
+      conversationButtons.forEach(function(btn) {
+        btn.classList.remove("active");
+      });
+
+      this.classList.add("active");
+
+      const name = this.dataset.name || "Khách hàng";
+      const email = this.dataset.email || "";
+
+      chatCustomerName.textContent = name;
+      chatCustomerEmail.textContent = email || "Không có email";
+      chatCustomerAvatar.textContent = name.charAt(0).toUpperCase();
+
+      await loadMessages(button);
+    });
+  });
+
+  if (conversationButtons.length > 0) {
+    conversationButtons[0].click();
+  }
+
+  chatForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const message = chatInput.value.trim();
+
+    const recipient = selected;
+    if (!ready || !message || sending.has(recipient)) return;
+    sending.add(recipient);
+    updateComposer();
+
+    try {
+      const response = await fetch(`/admin/messages/${recipient.dataset.id}/reply`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message })
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        alert(result.message || "Không gửi được tin nhắn");
+        return;
+      }
+
+      drafts.delete(recipient);
+      updatePreview(recipient, result.messageId, message, Date.now());
+      if (selected === recipient) {
+        chatInput.value = "";
+        await loadMessages(recipient);
+      }
+    } catch (error) {
+      console.error("Lỗi gửi phản hồi:", error);
+      alert("Lỗi gửi phản hồi.");
+    } finally {
+      sending.delete(recipient);
+      updateComposer();
+    }
+  });
+
+  searchInput.addEventListener("input", filterList);
+  const tabs = document.querySelectorAll(".messenger-tabs button");
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      filter = tab.dataset.filter;
+      tabs.forEach(item => {
+        item.classList.toggle("active", item === tab);
+        item.setAttribute("aria-pressed", String(item === tab));
+      });
+      filterList();
+    });
+  });
+</script>
+
+</body>
+</html>

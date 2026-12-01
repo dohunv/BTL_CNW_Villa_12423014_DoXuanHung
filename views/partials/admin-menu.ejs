@@ -1,0 +1,20 @@
+<nav class="admin-navigation" aria-label="Điều hướng quản trị">
+  <button type="button" class="admin-menu-toggle" aria-controls="adminMenu" aria-expanded="false">Menu quản trị</button>
+  <ul class="admin-menu" id="adminMenu">
+    <% for (const [url, label] of [
+      ["/admin", "Dashboard"], ["/admin/villas", "Quản lý villa"],
+      ["/admin/bookings", "Quản lý đặt phòng"], ["/admin/contacts", "Quản lý liên hệ"],
+      ["/admin/messages", "Hộp thư tư vấn"], ["/admin/users", "Quản lý người dùng"],
+      ["/", "Về trang khách"], ["/logout", "Đăng xuất"]
+    ]) { %>
+      <li><a href="<%= url %>" <% if (url === selected) { %>class="active" aria-current="page"<% } %>><%= label %></a></li>
+    <% } %>
+  </ul>
+</nav>
+<script>
+  const menuToggle = document.querySelector(".admin-menu-toggle");
+  menuToggle.addEventListener("click", () => {
+    menuToggle.setAttribute("aria-expanded", String(menuToggle.getAttribute("aria-expanded") !== "true"));
+  });
+  menuToggle.closest("nav").classList.add("menu-ready");
+</script>

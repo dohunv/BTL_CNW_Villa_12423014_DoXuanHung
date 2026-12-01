@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body>
+
+<div class="admin-wrapper">
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <h2>VillaStay</h2>
+      <span>Trang quản trị</span>
+    </div>
+
+    <%- include("../partials/admin-menu", { selected: "/admin/contacts" }) %>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>Quản lý liên hệ</h1>
+      <p>Xem và xử lý liên hệ từ khách hàng</p>
+    </div>
+
+    <div class="admin-card">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Họ tên</th>
+            <th>Email</th>
+            <th>SĐT</th>
+            <th>Chủ đề</th>
+            <th>Nội dung</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% contacts.forEach(contact => { %>
+            <tr>
+              <td><%= contact.id %></td>
+              <td><%= contact.full_name || contact.name || "" %></td>
+              <td><%= contact.email %></td>
+              <td><%= contact.phone || "" %></td>
+              <td><%= contact.subject || "" %></td>
+              <td><%= contact.message || "" %></td>
+              <td><%= contact.status || "new" %></td>
+              <td>
+                <form action="/admin/contacts/read/<%= contact.id %>" method="POST" style="display:inline;">
+                  <button class="btn btn-view">Đã đọc</button>
+                </form>
+
+                <form action="/admin/contacts/delete/<%= contact.id %>" method="POST" style="display:inline;">
+                  <button class="btn btn-delete" onclick="return confirm('Xóa liên hệ này?')">Xóa</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

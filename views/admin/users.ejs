@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body>
+
+<div class="admin-wrapper">
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <h2>VillaStay</h2>
+      <span>Trang quản trị</span>
+    </div>
+
+    <%- include("../partials/admin-menu", { selected: "/admin/users" }) %>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>Quản lý người dùng</h1>
+      <p>Khóa hoặc mở khóa tài khoản người dùng</p>
+    </div>
+
+    <div class="admin-card">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Họ tên</th>
+            <th>Email</th>
+            <th>SĐT</th>
+            <th>Vai trò</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% users.forEach(user => { %>
+            <tr>
+              <td><%= user.id %></td>
+              <td><%= user.full_name %></td>
+              <td><%= user.email %></td>
+              <td><%= user.phone || "" %></td>
+              <td><%= user.role %></td>
+              <td><%= user.status %></td>
+              <td>
+                <% if (user.id === currentUser.id) { %>Tài khoản của bạn<% } else if (user.status === "active") { %>
+                <form action="/admin/users/lock/<%= user.id %>" method="POST" style="display:inline;">
+                  <button class="btn btn-delete">Khóa</button>
+                </form>
+
+                <% } else { %>
+                <form action="/admin/users/unlock/<%= user.id %>" method="POST" style="display:inline;">
+                  <button class="btn btn-view">Mở khóa</button>
+                </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

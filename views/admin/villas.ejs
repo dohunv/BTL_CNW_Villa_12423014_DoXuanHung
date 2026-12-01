@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <title><%= title || "Quản lý villa" %></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="/assets/css/admin.css">
+  <link rel="stylesheet" href="/assets/css/fontawesome.css">
+</head>
+
+<body>
+
+<div class="admin-wrapper">
+
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <h2>VillaStay</h2>
+      <span>Trang quản trị</span>
+    </div>
+
+    <%- include("../partials/admin-menu", { selected: "/admin/villas" }) %>
+  </aside>
+
+  <main class="admin-main">
+
+    <div class="admin-topbar">
+      <div>
+        <h1>Quản lý villa</h1>
+        <p>Chọn villa để xem và chỉnh sửa thông tin.</p>
+      </div>
+
+      <div class="admin-user-box">
+        <div class="admin-user-avatar">
+          <%= currentUser && currentUser.full_name ? currentUser.full_name.charAt(0).toUpperCase() : "A" %>
+        </div>
+        <div>
+          <strong><%= currentUser && currentUser.full_name ? currentUser.full_name : "Admin" %></strong>
+          <span><%= currentUser && currentUser.email ? currentUser.email : "admin@gmail.com" %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-card">
+
+      <div class="villa-toolbar">
+        <div class="villa-toolbar-left">
+          <a href="/admin/villas/add" class="btn btn-primary">+ Thêm villa</a>
+
+          <input
+            type="text"
+            id="villaSearchInput"
+            class="villa-search"
+            placeholder="Tìm theo mã, tên, nhóm villa, địa chỉ..."
+          >
+        </div>
+
+      </div>
+
+      <div class="table-responsive">
+        <table class="admin-table villa-table">
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Mã villa</th>
+              <th>Tên villa</th>
+              <th>Giá thuê</th>
+              <th>Nhóm villa</th>
+              <th>Đơn vị tính</th>
+              <th>Địa chỉ</th>
+              <th>Trạng thái</th>
+              <th>Ngừng kinh doanh</th>
+            </tr>
+          </thead>
+
+          <tbody id="villaTableBody">
+            <% if (villas && villas.length > 0) { %>
+              <% villas.forEach(function(villa, index) { %>
+
+                <tr
+                  class="villa-row"
+                  data-id="<%= villa.id %>"
+                  data-search="<%= `VILLA${String(villa.id).padStart(3, '0')} ${villa.name || ''} ${villa.type_name || ''} ${villa.address || ''} ${villa.location || ''}`.toLowerCase() %>"
+                >
+                  <td><%= index + 1 %></td>
+
+                  <td>
+                    <span class="villa-code">
+                      VILLA<%= String(villa.id).padStart(3, "0") %>
+                    </span>
+                  </td>
+
+                  <td>
+                    <a href="/admin/villas/edit/<%= villa.id %>" class="btn btn-view" aria-label="Sửa <%= villa.name %>"><%= villa.name %></a>
+                  </td>
+
+                  <td>
+                    <%= Number(villa.price_per_night || 0).toLocaleString("vi-VN") %>đ
+                  </td>
+
+                  <td>
+                    <%= villa.type_name || "Chưa phân loại" %>
+                  </td>
+
+                  <td>
+                    <span class="unit-badge">Đêm</span>
+                  </td>
+
+                  <td>
+                    <%= villa.address || villa.location || "Đang cập nhật" %>
+                  </td>
+
+                  <td>
+                    <% if (villa.status === "available") { %>
+                      <span class="badge badge-completed">Còn trống</span>
+                    <% } else if (villa.status === "unavailable") { %>
+                      <span class="badge badge-cancelled">Tạm ẩn</span>
+                    <% } else if (villa.status === "maintenance") { %>
+                      <span class="badge badge-pending">Bảo trì</span>
+                    <% } else { %>
+                      <span class="badge badge-villa">Không rõ</span>
+                    <% } %>
+                  </td>
+
+                  <td>
+                    <form
+                      action="/admin/villas/delete/<%= villa.id %>"
+                      method="POST"
+                      class="delete-villa-form"
+                      onsubmit="return confirm('Ngừng nhận đơn mới cho villa này và giữ lịch sử đặt phòng?')"
+                    >
+                      <button type="submit" class="trash-btn" title="Ngừng kinh doanh" aria-label="Ngừng kinh doanh">
+                        <i class="fa fa-box-archive"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="9" class="text-center">Chưa có villa nào trong hệ thống</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL CHI TIẾT VILLA -->
+<div class="villa-modal-overlay" id="villaModalOverlay">
+  <div class="villa-modal">
+
+    <div class="villa-modal-header">
+      <div>
+        <h2 id="modalVillaTitle">Chi tiết villa</h2>
+        <p id="modalVillaSubTitle">Chỉnh sửa thông tin chi tiết của villa</p>
+      </div>
+
+      <button type="button" class="modal-close-btn" id="closeVillaModalBtn">×</button>
+    </div>
+
+    <div class="villa-modal-body">
+      <form id="villaDetailForm" method="POST" enctype="multipart/form-data">
+        <p role="alert" id="villaEditError" hidden></p>
+
+        <div class="villa-modal-content">
+
+          <div class="villa-form-section">
+            <div class="villa-detail-grid">
+
+              <div class="form-group">
+                <label>Mã villa</label>
+                <input type="text" id="modal_villa_code" readonly class="readonly-input">
+              </div>
+
+              <div class="form-group">
+                <label>Trạng thái</label>
+                <select name="status" id="modal_status">
+                  <option value="available">Còn trống</option>
+                  <option value="unavailable">Tạm ẩn</option>
+                  <option value="maintenance">Bảo trì</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Tên villa *</label>
+                <input type="text" name="name" id="modal_name" required>
+              </div>
+
+              <div class="form-group">
+                <label>Slug</label>
+                <input type="text" name="slug" id="modal_slug">
+              </div>
+
+              <div class="form-group">
+                <label>Nhóm villa</label>
+                <select name="type_id" id="modal_type_id">
+                  <option value="">Chưa phân loại</option>
+                  <% if (typeof types !== "undefined" && types && types.length > 0) { %>
+                    <% types.forEach(function(type) { %>
+                      <option value="<%= type.id %>"><%= type.name %></option>
+                    <% }) %>
+                  <% } %>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Đơn vị tính</label>
+                <input type="text" value="Đêm" readonly class="readonly-input">
+              </div>
+
+              <div class="form-group">
+                <label>Giá thuê / đêm *</label>
+                <input type="number" name="price_per_night" id="modal_price_per_night" min="0" max="999999999999.99" step="0.01" required>
+              </div>
+
+              <div class="form-group">
+                <label>Giá cuối tuần</label>
+                <input type="number" name="weekend_price" id="modal_weekend_price" min="0" max="999999999999.99" step="0.01">
+              </div>
+
+              <div class="form-group">
+                <label>Tỉnh / Thành phố</label>
+                <select id="provinceSelect">
+                  <option value="">-- Chọn tỉnh / thành phố --</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Xã / Phường / Đặc khu</label>
+                <select id="wardSelect" disabled>
+                  <option value="">-- Chọn xã / phường / đặc khu --</option>
+                </select>
+              </div>
+
+              <div class="form-group full">
+                <label>Địa chỉ chi tiết</label>
+                <input
+                  type="text"
+                  id="detailAddressInput"
+                  placeholder="Ví dụ: số nhà, tên đường, thôn/xóm..."
+                >
+                <small id="currentAddressText" class="address-helper-text">
+                  Khi chỉ sửa địa chỉ chi tiết, villa vẫn giữ địa điểm hiện tại.
+                </small>
+              </div>
+
+              <input type="hidden" name="location" id="modal_location">
+              <input type="hidden" name="address" id="modal_address">
+
+              <div class="form-group">
+                <label>Số khách tối đa</label>
+                <input type="number" name="max_guests" id="modal_max_guests" min="1" max="65535" step="1" required>
+              </div>
+
+              <div class="form-group">
+                <label>Diện tích m²</label>
+                <input type="number" name="area" id="modal_area" min="0" step="0.01">
+              </div>
+
+              <div class="form-group">
+                <label>Số phòng ngủ</label>
+                <input type="number" name="bedrooms" id="modal_bedrooms" min="0">
+              </div>
+
+              <div class="form-group">
+                <label>Số phòng tắm</label>
+                <input type="number" name="bathrooms" id="modal_bathrooms" min="0">
+              </div>
+
+              <div class="form-group">
+                <label>Villa nổi bật</label>
+                <select name="is_featured" id="modal_is_featured">
+                  <option value="0">Không</option>
+                  <option value="1">Có</option>
+                </select>
+              </div>
+
+              <div class="form-group full">
+                <label>Mô tả</label>
+                <textarea name="description" id="modal_description"></textarea>
+              </div>
+
+              <div class="form-group full">
+                <label>Nội quy</label>
+                <textarea name="rules" id="modal_rules"></textarea>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="villa-image-section">
+            <div class="villa-image-card">
+              <h4>Hình ảnh villa</h4>
+
+              <div class="villa-preview-box">
+                <img id="modal_main_image_preview" src="/assets/images/property-01.jpg" alt="Ảnh villa">
+              </div>
+              <div class="form-group image-upload-group">
+                <label>Chọn ảnh hiển thị</label>
+                <input 
+                  type="file" 
+                  name="main_image" 
+                  id="modal_main_image_input" 
+                  accept="image/*"
+                >
+
+                <div class="image-upload-group">
+                  <label>Thêm ảnh vào danh sách villa</label>
+                  <input 
+                    type="file" 
+                    name="gallery_images" 
+                    id="modal_gallery_images_input"
+                    accept="image/*" 
+                    multiple
+                  >
+
+                  <p class="villa-image-note">
+                    Có thể chọn nhiều ảnh. Ảnh chính vẫn là ảnh lớn ở trên, các ảnh còn lại sẽ hiển thị trong danh sách bên dưới.
+                  </p>
+                </div>
+
+                <div class="villa-gallery-preview-wrap">
+                  <h4>Danh sách ảnh villa</h4>
+
+                  <div class="villa-gallery-preview" id="villaGalleryPreview">
+                    <p class="empty-gallery-text">Chưa có danh sách ảnh.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="villa-image-note">
+                Đây là ảnh đại diện chính của villa. Nếu villa chưa có ảnh chính, hệ thống sẽ hiển thị ảnh mặc định.
+              </div>
+
+              <div class="villa-image-meta">
+                <div class="villa-image-meta-item">
+                  <strong>Tên villa</strong>
+                  <span id="modal_preview_name">---</span>
+                </div>
+
+                <div class="villa-image-meta-item">
+                  <strong>Nhóm villa</strong>
+                  <span id="modal_preview_type">---</span>
+                </div>
+
+                <div class="villa-image-meta-item">
+                  <strong>Địa điểm</strong>
+                  <span id="modal_preview_location">---</span>
+                </div>
+
+                <div class="villa-image-meta-item">
+                  <strong>Giá thuê / đêm</strong>
+                  <span id="modal_preview_price">---</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-light" id="cancelVillaModalBtn">Đóng</button>
+          <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script src="/assets/js/admin-villas.js"></script>
+<div class="villa-gallery-modal" id="villaGalleryModal">
+  <div class="villa-gallery-modal-box">
+    <button type="button" class="villa-gallery-close" id="villaGalleryClose">
+      &times;
+    </button>
+
+    <button type="button" class="villa-gallery-nav villa-gallery-prev" id="villaGalleryPrev">
+      ‹
+    </button>
+
+    <img id="villaGalleryLargeImage" alt="Villa image">
+
+    <button type="button" class="villa-gallery-nav villa-gallery-next" id="villaGalleryNext">
+      ›
+    </button>
+
+    <div class="villa-gallery-counter" id="villaGalleryCounter">
+      1 / 1
+    </div>
+  </div>
+</div>
+</body>
+</html>

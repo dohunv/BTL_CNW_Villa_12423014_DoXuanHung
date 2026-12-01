@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <title>VillaStay - Trang chủ</title>
+
+    <!-- Bootstrap core CSS -->
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+
+    <!-- Additional CSS Files -->
+    <link rel="stylesheet" href="assets/css/fontawesome.css">
+    <link rel="stylesheet" href="assets/css/templatemo-villa-agency.css">
+    <link rel="stylesheet" href="assets/css/owl.css">
+    <link rel="stylesheet" href="assets/css/animate.css">
+    <link rel="stylesheet"href="https://unpkg.com/swiper@7/swiper-bundle.min.css"/>
+<!--
+
+TemplateMo 591 villa agency
+
+https://templatemo.com/tm-591-villa-agency
+
+-->
+  </head>
+
+<body>
+
+  <%- include("../partials/header") %>
+  <!-- ***** Header Area End ***** -->
+
+  <div class="main-banner">
+    <div class="owl-carousel owl-banner">
+      <div class="item item-1">
+        <div class="header-text">
+          <span class="category">Đà Nẵng, <em>Việt Nam</em></span>
+          <h2>Tìm villa nghỉ dưỡng<br>phù hợp cho kỳ nghỉ của bạn</h2>
+        </div>
+      </div>
+      <div class="item item-2">
+        <div class="header-text">
+          <span class="category">Vũng Tàu, <em>Việt Nam</em></span>
+          <h2>Đặt villa dễ dàng<br>giá tốt, nhiều lựa chọn</h2>
+        </div>
+      </div>
+      <div class="item item-3">
+        <div class="header-text">
+          <span class="category">Đà Lạt, <em>Việt Nam</em></span>
+          <h2>Không gian riêng tư<br>cho gia đình và nhóm bạn</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="search-villa section">
+    <div class="container">
+      <form class="search-form" action="/villas" method="get">
+        <div class="row">
+          <div class="col-lg-3 col-md-6 mb-3">
+            <input type="text" name="keyword" class="form-control" placeholder="Bạn muốn đi đâu?">
+          </div>
+          <div class="col-lg-2 col-md-6 mb-3">
+            <input type="date" name="check_in" class="form-control">
+          </div>
+          <div class="col-lg-2 col-md-6 mb-3">
+            <input type="date" name="check_out" class="form-control">
+          </div>
+          <div class="col-lg-2 col-md-6 mb-3">
+            <input type="number" name="min_guests" class="form-control" placeholder="Số khách" min="1">
+          </div>
+          <div class="col-lg-3 col-md-12 mb-3">
+            <button type="submit" class="orange-button w-100">Tìm villa</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="featured section">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4">
+          <div class="left-image">
+            <img src="assets/images/featured.jpg" alt="">
+            <a href="<%= villas.length ? '/villa-detail/' + villas[0].id : '/villas' %>"><img src="assets/images/featured-icon.png" alt="" style="max-width: 60px; padding: 0px;"></a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="section-heading">
+            <h6>| Villa nổi bật</h6>
+            <h2>Không gian nghỉ dưỡng được yêu thích nhất</h2>
+          </div>
+          <div class="accordion" id="accordionExample">
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                  Vì sao nên đặt villa tại VillaStay?
+                </button>
+              </h2>
+              <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                Bạn có thể so sánh sức chứa, giá theo đêm và lịch còn trống trong <a href="/villas">danh sách villa</a>.</div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingTwo">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                  Quy trình đặt villa như thế nào?
+                </button>
+              </h2>
+              <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  Chọn villa và ngày ở để xem tổng tiền. Sau khi gửi yêu cầu, bạn sẽ nhận mã đơn để theo dõi.
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                  Vì sao VillaStay phù hợp với bạn?
+                </button>
+              </h2>
+              <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  Bạn có thể lọc theo điểm đến, ngân sách và số khách trước khi chọn chỗ ở.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="info-table">
+            <ul>
+              <li>
+                <img src="assets/images/info-icon-01.png" alt="" style="max-width: 52px;">
+                <h4>250 m2<br><span>Total Flat Space</span></h4>
+              </li>
+              <li>
+                <img src="assets/images/info-icon-02.png" alt="" style="max-width: 52px;">
+                <h4>Contract<br><span>Contract Ready</span></h4>
+              </li>
+              <li>
+                <img src="assets/images/info-icon-03.png" alt="" style="max-width: 52px;">
+                <h4>Payment<br><span>Payment Process</span></h4>
+              </li>
+              <li>
+                <img src="assets/images/info-icon-04.png" alt="" style="max-width: 52px;">
+                <h4>Safety<br><span>24/7 Under Control</span></h4>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="video section">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4 offset-lg-4">
+          <div class="section-heading text-center">
+            <h6>| Trải nghiệm</h6>
+            <h2>Tận hưởng kỳ nghỉ trong không gian riêng tư</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="video-content">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-10 offset-lg-1">
+          <div class="video-frame">
+            <img src="assets/images/video-frame.jpg" alt="">
+            <a href="/villas" aria-label="Khám phá danh sách villa"><i class="fa fa-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fun-facts">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="wrapper">
+            <div class="row">
+              <div class="col-lg-4">
+                <div class="counter">
+                  <h2 class="timer count-title count-number" data-to="<%= availableCount %>" data-speed="1000"></h2>
+                   <p class="count-text ">Villa<br>đang cho thuê</p>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="counter">
+                  <h2 class="timer count-title count-number" data-to="<%= counts.types %>" data-speed="1000"></h2>
+                  <p class="count-text ">Loại villa<br>đang mở đặt</p>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="counter">
+                  <h2 class="timer count-title count-number" data-to="<%= counts.locations %>" data-speed="1000"></h2>
+                  <p class="count-text ">Điểm đến<br>có villa</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if (villas.length) { %>
+  <section class="section best-deal"><div class="container"><h2>Gợi ý hôm nay</h2><div class="row mt-4">
+    <% villas.slice(0,3).forEach(villa => { %><article class="col-md-4 mb-3">
+      <img src="<%= villa.main_image || '/assets/images/featured.jpg' %>" alt="<%= villa.name %>">
+      <h3 class="mt-3"><%= villa.name %></h3><p><%= villa.location %> · Tối đa <%= villa.max_guests %> khách</p>
+      <div class="icon-button"><a href="/villa-detail/<%= villa.id %>"><i class="fa fa-calendar"></i> Đặt villa</a></div>
+    </article><% }) %>
+  </div></div></section><% } %>
+
+  <div class="properties section">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12 text-center">
+          <div class="section-heading">
+            <h6>| Villa gợi ý</h6>
+            <h2>Những villa phù hợp cho kỳ nghỉ của bạn</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="row properties-box">
+        <% if (typeof villas !== "undefined" && villas && villas.length > 0) { %>
+          <% villas.forEach(function(villa) { 
+            const rawImage = villa.main_image || "/assets/images/property-01.jpg";
+            const imageSrc =
+              rawImage.startsWith("http") || rawImage.startsWith("/")
+                ? rawImage
+                : "/assets/images/" + rawImage;
+          %>
+
+            <div class="col-lg-4 col-md-6 align-self-center mb-30 properties-items">
+              <div class="item villa-card-home">
+                <a href="/villa-detail/<%= villa.id %>">
+                  <img src="<%= imageSrc %>" alt="<%= villa.name %>">
+                </a>
+
+                <span class="category">
+                  <%= villa.type_name || "Villa" %>
+                </span>
+
+                <h6>
+                  <%= Number(villa.price_per_night || 0).toLocaleString("vi-VN") %> VNĐ / đêm
+                </h6>
+
+                <h4>
+                  <a href="/villa-detail/<%= villa.id %>">
+                    <%= villa.name %>
+                  </a>
+                </h4>
+
+                <ul>
+                  <li>Vị trí: <span><%= villa.location || "Đang cập nhật" %></span></li>
+                  <li>Phòng ngủ: <span><%= villa.bedrooms || 0 %></span></li>
+                  <li>Phòng tắm: <span><%= villa.bathrooms || 0 %></span></li>
+                  <li>Khách tối đa: <span><%= villa.max_guests || 0 %></span></li>
+                  <li>Diện tích: <span><%= villa.area || 0 %> m²</span></li>
+                </ul>
+
+                <div class="main-button">
+                  <a href="/villa-detail/<%= villa.id %>">Xem chi tiết</a>
+                </div>
+              </div>
+            </div>
+
+          <% }) %>
+        <% } else { %>
+          <div class="col-lg-12 text-center">
+            <p>Chưa có villa nào để hiển thị.</p>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-12 text-center" style="margin-top: 20px;">
+          <div class="main-button">
+            <a href="/villas">Xem tất cả villa</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="contact section">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4 offset-lg-4">
+          <div class="section-heading text-center">
+            <h6>| Liên hệ</h6>
+            <h2>Cần tư vấn villa phù hợp?</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="contact-content">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-7">
+          <div id="map">
+            <iframe title="Bản đồ khu vực Hưng Yên, Việt Nam" src="https://maps.google.com/maps?q=H%C6%B0ng%20Y%C3%AAn%2C%20Vi%E1%BB%87t%20Nam&amp;t=&amp;z=11&amp;ie=UTF8&amp;iwloc=&amp;output=embed" width="100%" height="500px" frameborder="0" style="border:0; border-radius: 10px; box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.15);" allowfullscreen=""></iframe>
+          </div>
+          <div class="row">
+            <div class="col-lg-6">
+              <div class="item phone">
+                <img src="assets/images/phone-icon.png" alt="" style="max-width: 52px;">
+                <h6>0901-234-567<br><span>Số điện thoại</span></h6>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="item email">
+                <img src="assets/images/email-icon.png" alt="" style="max-width: 52px;">
+                <h6>support@villastay.vn<br><span>Email hỗ trợ</span></h6>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <form id="contact-form" action="/contact" method="post">
+            <div class="row">
+              <div class="col-lg-12">
+                <fieldset>
+                  <label for="name">Họ và tên</label>
+                  <input type="text" name="full_name" id="name" placeholder="Nhập họ tên của bạn..." autocomplete="on" required>
+                </fieldset>
+              </div>
+              <div class="col-lg-12">
+                <fieldset>
+                  <label for="email">Email</label>
+                  <input type="email" name="email" id="email" placeholder="Nhập email của bạn..." required>
+                </fieldset>
+              </div>
+              <div class="col-lg-12">
+                <fieldset>
+                  <label for="subject">Chủ đề</label>
+                  <input type="text" required name="subject" id="subject" placeholder="Chủ đề..." autocomplete="on" >
+                </fieldset>
+              </div>
+              <div class="col-lg-12">
+                <fieldset>
+                  <label for="message">Nội dung</label>
+                  <textarea name="message" required id="message" placeholder="Nội dung liên hệ"></textarea>
+                </fieldset>
+              </div>
+              <div class="col-lg-12">
+                <fieldset>
+                  <button type="submit" id="form-submit" class="orange-button">Gửi liên hệ</button>
+                </fieldset>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="col-lg-8">
+        <p>Copyright © 2026 VillaStay. Website đặt villa nghỉ dưỡng. 
+        
+        </p>
+      </div>
+    </div>
+  </footer>
+  <!-- Scripts -->
+  <!-- Bootstrap core JavaScript -->
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/bootstrap/js/bootstrap.min.js"></script>
+    <script src="assets/js/isotope.min.js"></script>
+    <script src="assets/js/owl-carousel.js"></script>
+    <script src="assets/js/counter.js"></script>
+    <script src="assets/js/custom.js"></script>
+
+  </body>
+</html>

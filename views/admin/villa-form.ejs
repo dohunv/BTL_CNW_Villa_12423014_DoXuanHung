@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body>
+
+<div class="admin-wrapper">
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <h2>VillaStay</h2>
+      <span>Trang quản trị</span>
+    </div>
+
+    <%- include("../partials/admin-menu", { selected: "/admin/villas" }) %>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1><%= title %></h1>
+      <p>Nhập thông tin villa</p>
+    </div>
+
+    <div class="admin-card">
+      <form class="admin-form" action="<%= action %>" method="POST">
+        <% if (typeof formError !== "undefined") { %><p role="alert"><%= formError %></p><% } %>
+        <label>Loại villa</label>
+        <select name="type_id">
+          <option value="">-- Chọn loại villa --</option>
+          <% types.forEach(type => { %>
+            <option value="<%= type.id %>" 
+              <%= villa && Number(villa.type_id) === Number(type.id) ? "selected" : "" %>>
+              <%= type.name %>
+            </option>
+          <% }) %>
+        </select>
+
+        <label>Tên villa</label>
+        <input type="text" name="name" value="<%= villa ? villa.name : '' %>" required>
+
+        <label>Slug</label>
+        <input type="text" name="slug" value="<%= villa ? villa.slug : '' %>">
+
+        <label>Địa điểm</label>
+        <input type="text" name="location" value="<%= villa ? villa.location : '' %>">
+
+        <label>Địa chỉ</label>
+        <input type="text" name="address" value="<%= villa ? villa.address : '' %>">
+
+        <label>Giá mỗi đêm</label>
+        <input type="number" name="price_per_night" min="0" max="999999999999.99" step="0.01" value="<%= villa ? villa.price_per_night : '' %>" required>
+
+        <label>Giá cuối tuần</label>
+        <input type="number" name="weekend_price" min="0" max="999999999999.99" step="0.01" value="<%= villa ? villa.weekend_price : '' %>">
+
+        <label>Số khách tối đa</label>
+        <input type="number" name="max_guests" min="1" max="65535" step="1" required value="<%= villa ? villa.max_guests : 1 %>">
+
+        <label>Số phòng ngủ</label>
+        <input type="number" name="bedrooms" value="<%= villa ? villa.bedrooms : 1 %>">
+
+        <label>Số phòng tắm</label>
+        <input type="number" name="bathrooms" value="<%= villa ? villa.bathrooms : 1 %>">
+
+        <label>Diện tích</label>
+        <input type="number" name="area" value="<%= villa ? villa.area : '' %>">
+
+        <label>Mô tả</label>
+        <textarea name="description"><%= villa ? villa.description : '' %></textarea>
+
+        <label>Nội quy</label>
+        <textarea name="rules"><%= villa ? villa.rules : '' %></textarea>
+
+        <label>Trạng thái</label>
+        <select name="status">
+          <option value="available" <%= villa && villa.status === "available" ? "selected" : "" %>>available</option>
+          <option value="unavailable" <%= villa && villa.status === "unavailable" ? "selected" : "" %>>unavailable</option>
+          <option value="maintenance" <%= villa && villa.status === "maintenance" ? "selected" : "" %>>maintenance</option>
+        </select>
+
+        <label for="is_featured">Hiển thị nổi bật</label>
+        <select id="is_featured" name="is_featured">
+          <option value="0">Không</option>
+          <option value="1" <%= villa && Number(villa.is_featured) === 1 ? "selected" : "" %>>Có</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a href="/admin/villas" class="btn btn-view">Quay lại</a>
+      </form>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

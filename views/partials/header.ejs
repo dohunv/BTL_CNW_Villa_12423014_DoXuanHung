@@ -1,0 +1,446 @@
+<link rel="stylesheet" href="/assets/css/header-chat.css">
+<div class="sub-header<%= currentUser ? ' signed-in-header' : '' %>">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8 col-md-8">
+        <ul class="info">
+          <li><i class="fa fa-envelope"></i> dohun1811@gmail.com</li>
+          <li><i class="fa fa-map"></i> Hưng Yên, Việt Nam</li>
+        </ul>
+      </div>
+
+      <div class="col-lg-4 col-md-4">
+        <ul class="social-links top-social-links">
+          <li>
+            <a href="https://www.facebook.com/ohung.857297" target="_blank" rel="noopener noreferrer">
+              <i class="fab fa-facebook"></i>
+            </a>
+          </li>
+
+          <li>
+            <a href="https://x.com/minthu" target="_blank" rel="noopener noreferrer">
+              <i class="fab fa-twitter"></i>
+            </a>
+          </li>
+
+          <li>
+            <a href="https://www.instagram.com/dohung_205/" target="_blank" rel="noopener noreferrer">
+              <i class="fab fa-instagram"></i>
+            </a>
+          </li>
+
+          <% if (currentUser) { %>
+            <li class="top-user-dropdown">
+              <button type="button" class="top-user-avatar-btn" id="userDropdownBtn" aria-label="Menu tài khoản" aria-controls="userDropdownMenu" aria-expanded="false">
+                <% if (currentUser.avatar) { %>
+                    <img src="<%= currentUser.avatar %>" alt="Avatar" class="header-user-avatar-img">
+                  <% } else { %>
+                    <span>
+                      <%= (currentUser.full_name || currentUser.email || "U").charAt(0).toUpperCase() %>
+                    </span>
+                  <% } %>
+              </button>
+
+              <div class="top-user-dropdown-menu" id="userDropdownMenu">
+                <div class="top-user-info">
+                  <div class="top-user-avatar-large">
+                    <% if (currentUser.avatar) { %>
+                      <img src="<%= currentUser.avatar %>" alt="Avatar">
+                    <% } else { %>
+                      <span><%= currentUser.full_name.charAt(0).toUpperCase() %></span>
+                    <% } %>
+                  </div>
+
+                  <div>
+                    <strong><%= currentUser.full_name %></strong>
+                    <small><%= currentUser.email %></small>
+                  </div>
+                </div>
+
+                <a href="#" id="openAccountInfoModal">Thông tin tài khoản</a>
+                <a href="#" id="openAvatarModal">Đổi avatar</a>
+                <a href="/my-bookings">Đơn đặt phòng của tôi</a>
+                <% if (currentUser.role === "admin") { %>
+                  <a href="/my-inbox">
+                    Hộp thư của tôi
+                    <% if (typeof unreadContactCount !== "undefined" && unreadContactCount > 0) { %>
+                      <span class="support-badge"><%= unreadContactCount %></span>
+                    <% } %>
+                  </a>
+                <% } else { %>
+                  <a href="#" class="js-open-chat-box">
+                    Hộp thư của tôi
+                    <% if (typeof unreadContactCount !== "undefined" && unreadContactCount > 0) { %>
+                      <span class="support-badge"><%= unreadContactCount %></span>
+                    <% } %>
+                  </a>
+                <% } %>
+
+                <% if (currentUser.role === "admin") { %>
+                  <a href="/admin">Trang quản trị</a>
+                <% } %>
+
+                <a href="/logout" class="logout-link">Đăng xuất</a>
+              </div>
+            </li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header class="header-area header-sticky">
+  <div class="container">
+    <div class="row">
+      <div class="col-12">
+        <nav class="main-nav">
+          <a href="/" class="logo">
+            <h1>VillaStay</h1>
+          </a>
+
+          <ul class="nav">
+            <li>
+              <a href="/" class="<%= typeof activePage !== 'undefined' && activePage === 'home' ? 'active' : '' %>">Trang Chủ</a>
+            </li>
+
+            <li>
+              <a href="/villas" class="<%= typeof activePage !== 'undefined' && activePage === 'villas' ? 'active' : '' %>">Danh sách Villa</a>
+            </li>
+
+            <li class="support-dropdown">
+              <a href="javascript:void(0)" class="<%= typeof activePage !== 'undefined' && (activePage === 'contact' || activePage === 'inbox') ? 'active' : '' %>">
+                Liên hệ <i class="fa fa-angle-down"></i>
+              </a>
+
+              <div class="support-dropdown-menu">
+                <a href="/contact">
+                  <i class="fa fa-headphones"></i>
+                  Liên hệ tư vấn
+                </a>
+
+                <% if (currentUser) { %>
+                  <% if (currentUser.role === "admin") { %>
+                    <a href="/my-inbox">
+                      <i class="fa fa-envelope"></i>
+                      Hộp thư của tôi
+
+                      <% if (typeof unreadContactCount !== "undefined" && unreadContactCount > 0) { %>
+                        <span class="support-badge"><%= unreadContactCount %></span>
+                      <% } %>
+                    </a>
+                  <% } else { %>
+                    <a href="#" class="js-open-chat-box">
+                      <i class="fa fa-envelope"></i>
+                      Hộp thư của tôi
+
+                      <% if (typeof unreadContactCount !== "undefined" && unreadContactCount > 0) { %>
+                        <span class="support-badge"><%= unreadContactCount %></span>
+                      <% } %>
+                    </a>
+                  <% } %>
+                <% } else { %>
+                  <a href="javascript:void(0)" onclick="openRequireLoginBox()">
+                    <i class="fa fa-envelope"></i>
+                    Hộp thư của tôi
+                  </a>
+                <% } %>
+              </div>
+            </li>
+
+            <% if (!currentUser) { %>
+              <li>
+                <a href="javascript:void(0)" id="openLoginPopup" class="login-nav-btn">
+                  Đăng Nhập
+                </a>
+              </li>
+            <% } %>
+
+            <li>
+              <a href="/villas">
+                <i class="fa fa-calendar"></i> Đặt villa
+              </a>
+            </li>
+          </ul>
+
+          <a class="menu-trigger">
+            <span>Menu</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="login-popup-overlay" id="loginPopupOverlay"></div>
+
+<div class="login-popup-box" id="loginPopupBox">
+  <button type="button" class="login-close-btn" id="closeLoginPopup">
+    &times;
+  </button>
+
+  <h3>Đăng nhập</h3>
+  <p>Đăng nhập để đặt villa và theo dõi đơn đặt phòng của bạn.</p>
+
+  <form action="/login" method="POST" class="login-form">
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" placeholder="Nhập email của bạn" required>
+    </div>
+
+    <div class="form-group">
+      <label>Mật khẩu</label>
+      <input type="password" name="password" placeholder="Nhập mật khẩu" required>
+    </div>
+
+    <button type="submit" class="login-submit-btn">Đăng nhập</button>
+  </form>
+
+  <div class="login-other">
+    <span>Hoặc đăng nhập bằng</span>
+  </div>
+    
+  <a href="/auth/google" class="login-google-btn google-link-btn">
+    <i class="fab fa-google"></i> Google
+  </a>
+
+  <p class="login-register">
+    Chưa có tài khoản?
+    <a href="/register">Đăng ký ngay</a>
+  </p>
+</div>
+
+
+<div class="require-login-overlay" id="requireLoginOverlay"></div>
+
+<div class="require-login-box" id="requireLoginBox">
+  <button type="button" class="require-login-close" onclick="closeRequireLoginBox()">
+    &times;
+  </button>
+
+  <h3>Vui lòng đăng nhập</h3>
+  <p>
+    Bạn cần đăng nhập hoặc tạo tài khoản để xem hộp thư và nhận phản hồi tư vấn nhanh hơn.
+  </p>
+
+  <div class="require-login-actions">
+    <button type="button" onclick="openLoginFromRequireBox()" class="require-login-main-btn">
+      Đăng nhập
+    </button>
+
+    <a href="/register" class="require-login-link">Tạo tài khoản</a>
+    <a href="/contact" class="require-login-link">Tiếp tục gửi liên hệ</a>
+  </div>
+</div>
+
+<!-- CHAT FLOATING WINDOW -->
+<div id="chatWidget" class="chat-widget">
+  <button type="button" class="chat-widget__mini-avatar" id="chatExpandBtn" title="Mở hộp thư">
+    <% if (currentUser && currentUser.avatar) { %>
+      <img src="<%= currentUser.avatar %>" alt="Avatar">
+    <% } else { %>
+      <span><%= currentUser && currentUser.full_name ? currentUser.full_name.charAt(0).toUpperCase() : "V" %></span>
+    <% } %>
+
+    <i class="fa fa-expand"></i>
+
+    <% if (typeof unreadContactCount !== "undefined" && unreadContactCount > 0) { %>
+      <em><%= unreadContactCount %></em>
+    <% } %>
+  </button>
+
+  <div class="chat-widget__panel">
+    <div class="chat-widget__header">
+      <div class="chat-widget__user">
+        <div class="chat-widget__avatar">
+          <% if (currentUser && currentUser.avatar) { %>
+            <img src="<%= currentUser.avatar %>" alt="Avatar">
+          <% } else { %>
+            <span><%= currentUser && currentUser.full_name ? currentUser.full_name.charAt(0).toUpperCase() : "V" %></span>
+          <% } %>
+        </div>
+
+        <div class="chat-widget__meta">
+          <h5>Hỗ trợ VillaStay</h5>
+          <span>Đang hoạt động</span>
+        </div>
+      </div>
+
+      <div class="chat-widget__actions">
+        <button type="button" id="chatMinimizeBtn" title="Thu nhỏ">
+          <i class="fa fa-minus"></i>
+        </button>
+        <button type="button" id="chatCloseBtn" title="Đóng">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="chatWidgetBody" class="chat-widget__body">
+      <div class="chat-message chat-message--admin">
+        <div class="chat-bubble">
+          Xin chào! VillaStay có thể hỗ trợ gì cho bạn?
+        </div>
+        <span class="chat-time">Vừa xong</span>
+      </div>
+
+      <% if (currentUser) { %>
+        <div class="chat-message chat-message--user">
+          <div class="chat-bubble">Tôi muốn được tư vấn đặt villa.</div>
+          <span class="chat-time">Vừa xong</span>
+        </div>
+      <% } %>
+    </div>
+
+    <form id="chatForm" class="chat-widget__footer">
+      <input
+        type="text"
+        id="chatInput"
+        placeholder="Nhập tin nhắn..."
+        autocomplete="off"
+      >
+      <button type="submit">Gửi</button>
+    </form>
+  </div>
+</div>
+
+<div
+  id="villaStayAuthData"
+  data-logged-in="<%= currentUser ? 'true' : 'false' %>"
+  style="display: none;"
+></div>
+
+<script>
+  function openRequireLoginBox() {
+    const overlay = document.getElementById("requireLoginOverlay");
+    const box = document.getElementById("requireLoginBox");
+
+    if (overlay && box) {
+      overlay.classList.add("active");
+      box.classList.add("active");
+    }
+  }
+
+  function closeRequireLoginBox() {
+    const overlay = document.getElementById("requireLoginOverlay");
+    const box = document.getElementById("requireLoginBox");
+
+    if (overlay && box) {
+      overlay.classList.remove("active");
+      box.classList.remove("active");
+    }
+  }
+
+  function openLoginFromRequireBox() {
+    closeRequireLoginBox();
+
+    const openLoginBtn = document.getElementById("openLoginPopup");
+    const loginOverlay = document.getElementById("loginPopupOverlay");
+    const loginBox = document.getElementById("loginPopupBox");
+
+    if (openLoginBtn) {
+      openLoginBtn.click();
+      return;
+    }
+
+    if (loginOverlay && loginBox) {
+      loginOverlay.classList.add("active");
+      loginBox.classList.add("active");
+    }
+  }
+  
+</script>
+<% if (typeof currentUser !== "undefined" && currentUser) { %>
+
+  <!-- POPUP ĐỔI AVATAR -->
+  <div class="account-modal-overlay" id="avatarModalOverlay">
+    <div class="account-modal-box">
+      <button type="button" class="account-modal-close" id="closeAvatarModal">
+        &times;
+      </button>
+
+      <h3>Đổi avatar</h3>
+      <p>Chọn ảnh đại diện mới cho tài khoản của bạn.</p>
+
+      <div class="avatar-preview-large">
+        <% if (currentUser.avatar) { %>
+          <img src="<%= currentUser.avatar %>" alt="Avatar hiện tại" id="avatarPreviewImage">
+        <% } else { %>
+          <div id="avatarPreviewText">
+            <%= (currentUser.full_name || currentUser.email || "U").charAt(0).toUpperCase() %>
+          </div>
+          <img alt="Avatar mới" id="avatarPreviewImage" style="display: none;">
+        <% } %>
+      </div>
+
+      <form action="/account/avatar" method="POST" enctype="multipart/form-data" class="account-form">
+        <% if (typeof bookingReviewId !== "undefined") { %><input type="hidden" name="review_id" value="<%= bookingReviewId %>"><% } %>
+        <div class="account-form-group">
+          <label>Chọn ảnh avatar</label>
+          <input type="file" name="avatar" id="avatarInput" accept="image/*" required>
+        </div>
+
+        <button type="submit" class="account-submit-btn">
+          Lưu avatar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- POPUP THÔNG TIN TÀI KHOẢN -->
+  <div class="account-modal-overlay" id="accountInfoModalOverlay">
+    <div class="account-modal-box account-info-box">
+      <button type="button" class="account-modal-close" id="closeAccountInfoModal">
+        &times;
+      </button>
+
+      <h3>Thông tin tài khoản</h3>
+      <p>Bạn có thể cập nhật thông tin cá nhân của mình.</p>
+
+      <form action="/account/update" method="POST" class="account-form">
+        <% if (typeof bookingReviewId !== "undefined") { %><input type="hidden" name="review_id" value="<%= bookingReviewId %>"><% } %>
+        <div class="account-form-group">
+          <label>Họ tên</label>
+          <input 
+            type="text" 
+            name="full_name" 
+            value="<%= currentUser.full_name || '' %>" 
+            placeholder="Nhập họ tên"
+            required
+          >
+        </div>
+
+        <div class="account-form-group">
+          <label>Email đăng nhập</label>
+          <input 
+            type="email" 
+            value="<%= currentUser.email || '' %>" 
+            readonly
+          >
+          <small>Email dùng để đăng nhập, không nên thay đổi trực tiếp.</small>
+        </div>
+
+        <div class="account-form-group">
+          <label>Số điện thoại</label>
+          <input 
+            type="text" 
+            name="phone" 
+            value="<%= currentUser.phone || '' %>" 
+            placeholder="Nhập số điện thoại"
+          >
+        </div>
+
+        <div class="account-info-note">
+          <p><strong>Vai trò:</strong> <%= currentUser.role || "customer" %></p>
+          <p><strong>Trạng thái:</strong> <%= currentUser.status || "active" %></p>
+        </div>
+
+        <button type="submit" class="account-submit-btn">
+          Cập nhật thông tin
+        </button>
+      </form>
+    </div>
+  </div>
+
+<% } %>
+<script src="/assets/js/header.js"></script>

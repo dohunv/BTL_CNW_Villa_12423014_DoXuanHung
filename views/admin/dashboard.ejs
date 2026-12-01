@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <title><%= title || "Dashboard quản trị" %></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="/assets/css/admin.css">
+  <link rel="stylesheet" href="/assets/css/fontawesome.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="admin-wrapper">
+
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <h2>VillaStay</h2>
+      <span>Trang quản trị hệ thống</span>
+    </div>
+
+    <%- include("../partials/admin-menu", { selected: "/admin" }) %>
+  </aside>
+
+  <main class="admin-main">
+
+    <div class="admin-topbar">
+      <div>
+        <h1>Dashboard</h1>
+        <p>Tổng quan hoạt động của hệ thống đặt villa</p>
+      </div>
+
+      <div class="admin-user-box">
+        <div class="admin-user-avatar">
+          <%= currentUser && currentUser.full_name ? currentUser.full_name.charAt(0).toUpperCase() : "A" %>
+        </div>
+        <div>
+          <strong><%= currentUser && currentUser.full_name ? currentUser.full_name : "Admin" %></strong>
+          <span><%= currentUser && currentUser.email ? currentUser.email : "admin@gmail.com" %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-card dashboard-filter-card">
+      <form action="/admin" method="GET" class="dashboard-date-filter">
+        <div>
+          <label>Chọn khoảng thời gian</label>
+          <input
+            type="text"
+            id="dashboardDateRange"
+            placeholder="Chọn từ ngày đến ngày"
+            readonly
+          >
+
+          <input
+            type="hidden"
+            name="start_date"
+            id="startDateInput"
+            value="<%= typeof startDate !== 'undefined' ? startDate : '' %>"
+          >
+
+          <input
+            type="hidden"
+            name="end_date"
+            id="endDateInput"
+            value="<%= typeof endDate !== 'undefined' ? endDate : '' %>"
+          >
+        </div>
+
+        <button type="submit" class="btn btn-primary">Lọc dữ liệu</button>
+        <a href="/admin" class="btn btn-light">Làm mới</a>
+      </form>
+
+      <% if (typeof startDate !== 'undefined' && startDate && typeof endDate !== 'undefined' && endDate) { %>
+        <p class="filter-note">
+          Đang xem dữ liệu từ <strong><%= startDate %></strong> đến <strong><%= endDate %></strong>
+        </p>
+      <% } else { %>
+        <p class="filter-note">Đang xem toàn bộ dữ liệu hệ thống</p>
+      <% } %>
+    </div>
+
+    <div class="stats-grid dashboard-stats">
+
+      <div class="stat-card stat-orange">
+        <div>
+          <h3>Tổng villa</h3>
+          <strong><%= stats ? stats.villaCount : 0 %></strong>
+          <p><%= stats ? stats.availableVillaCount : 0 %> villa còn trống</p>
+        </div>
+        <div class="stat-icon">🏡</div>
+      </div>
+
+      <div class="stat-card stat-blue">
+        <div>
+          <h3>Đơn đặt phòng</h3>
+          <strong><%= stats ? stats.bookingCount : 0 %></strong>
+          <p><%= stats ? stats.pendingBookingCount : 0 %> đơn chờ xác nhận</p>
+        </div>
+        <div class="stat-icon">📅</div>
+      </div>
+
+      <div class="stat-card stat-green">
+        <div>
+          <h3>Doanh thu hoàn thành</h3>
+          <strong><%= Number(stats && stats.revenueCompleted ? stats.revenueCompleted : 0).toLocaleString("vi-VN") %>đ</strong>
+          <p>Doanh thu từ đơn completed</p>
+        </div>
+        <div class="stat-icon">💰</div>
+      </div>
+
+      <div class="stat-card stat-purple">
+        <div>
+          <h3>Thực thu sau hoàn tiền</h3>
+          <strong><%= Number(stats && stats.revenuePaid ? stats.revenuePaid : 0).toLocaleString("vi-VN") %>đ</strong>
+          <p>Tiền đã thu trừ tiền đã hoàn</p>
+        </div>
+        <div class="stat-icon">💳</div>
+      </div>
+
+      <div class="stat-card stat-dark">
+        <div>
+          <h3>Người dùng</h3>
+          <strong><%= stats ? stats.userCount : 0 %></strong>
+          <p>Tài khoản khách hàng</p>
+        </div>
+        <div class="stat-icon">👥</div>
+      </div>
+
+      <div class="stat-card stat-red">
+        <div>
+          <h3>Liên hệ mới</h3>
+          <strong><%= stats ? stats.newContactCount : 0 %></strong>
+          <p>Tổng liên hệ: <%= stats ? stats.contactCount : 0 %></p>
+        </div>
+        <div class="stat-icon">✉️</div>
+      </div>
+
+      <div class="stat-card stat-yellow">
+        <div>
+          <h3>Villa bảo trì</h3>
+          <strong><%= stats ? stats.maintenanceVillaCount : 0 %></strong>
+          <p>Cần kiểm tra trạng thái</p>
+        </div>
+        <div class="stat-icon">🛠️</div>
+      </div>
+
+      <div class="stat-card stat-gray">
+        <div>
+          <h3>Đơn đã hủy</h3>
+          <strong><%= stats ? stats.cancelledBookingCount : 0 %></strong>
+          <p><%= stats ? stats.completedBookingCount : 0 %> đơn hoàn thành</p>
+        </div>
+        <div class="stat-icon">📌</div>
+      </div>
+
+    </div>
+
+    <div class="dashboard-grid">
+
+      <div class="admin-card">
+        <div class="card-title-row">
+          <h2>Doanh thu theo tháng</h2>
+          <span><%= startDate && endDate ? "Tối đa 6 tháng cuối trong khoảng đã chọn" : "6 tháng gần nhất" %></span>
+        </div>
+        <canvas id="revenueChart" height="120"></canvas>
+      </div>
+
+      <div class="admin-card">
+        <div class="card-title-row">
+          <h2>Trạng thái đơn</h2>
+          <span>Theo bookings</span>
+        </div>
+        <canvas id="bookingStatusChart" height="120"></canvas>
+      </div>
+
+    </div>
+
+    <div class="admin-card">
+      <div class="card-title-row">
+        <h2>Đơn đặt phòng gần đây</h2>
+        <a href="/admin/bookings">Xem tất cả</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Mã đơn</th>
+              <th>Khách hàng</th>
+              <th>Villa</th>
+              <th>Ngày ở</th>
+              <th>Khách</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Thanh toán</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (recentBookings && recentBookings.length > 0) { %>
+              <% recentBookings.forEach(function(booking) { %>
+                <tr>
+                  <td><strong><%= booking.booking_code %></strong></td>
+                  <td>
+                    <%= booking.customer_name %><br>
+                    <small><%= booking.customer_phone %></small>
+                  </td>
+                  <td><%= booking.villa_name || "Không rõ" %></td>
+                  <td>
+                    <%= booking.check_in ? new Date(booking.check_in).toLocaleDateString("vi-VN") : "" %>
+                    -
+                    <%= booking.check_out ? new Date(booking.check_out).toLocaleDateString("vi-VN") : "" %>
+                  </td>
+                  <td><%= booking.guests %></td>
+                  <td><%= Number(booking.total_price || 0).toLocaleString("vi-VN") %>đ</td>
+                  <td><span class="badge badge-<%= booking.status %>"><%= booking.status %></span></td>
+                  <td><span class="badge badge-pay"><%= paymentLabels[booking.payment_status] || booking.payment_status %></span></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="8" class="text-center">Chưa có đơn đặt phòng nào</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+
+      <div class="admin-card">
+        <div class="card-title-row">
+          <h2>Liên hệ mới</h2>
+          <a href="/admin/contacts">Xem tất cả</a>
+        </div>
+
+        <table class="admin-table compact-table">
+          <thead>
+            <tr>
+              <th>Người gửi</th>
+              <th>Tiêu đề</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (newContacts && newContacts.length > 0) { %>
+              <% newContacts.forEach(function(contact) { %>
+                <tr>
+                  <td>
+                    <strong><%= contact.full_name %></strong><br>
+                    <small><%= contact.email %></small>
+                  </td>
+                  <td><%= contact.subject || "Không có tiêu đề" %></td>
+                  <td><span class="badge badge-contact"><%= contact.status %></span></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="3" class="text-center">Chưa có liên hệ nào</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="admin-card">
+        <div class="card-title-row">
+          <h2>Villa cần chú ý</h2>
+          <a href="/admin/villas">Quản lý villa</a>
+        </div>
+
+        <table class="admin-table compact-table">
+          <thead>
+            <tr>
+              <th>Villa</th>
+              <th>Vị trí</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (attentionVillas && attentionVillas.length > 0) { %>
+              <% attentionVillas.forEach(function(villa) { %>
+                <tr>
+                  <td>
+                    <strong><%= villa.name %></strong><br>
+                    <small><%= Number(villa.price_per_night || 0).toLocaleString("vi-VN") %>đ / đêm</small>
+                  </td>
+                  <td><%= villa.location || "Đang cập nhật" %></td>
+                  <td><span class="badge badge-villa"><%= villa.status %></span></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="3" class="text-center">Không có villa cần chú ý</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<div
+  id="dashboardData"
+  data-monthly-revenue="<%= encodeURIComponent(JSON.stringify(monthlyRevenue || [])) %>"
+  data-booking-status="<%= encodeURIComponent(JSON.stringify(bookingStatusStats || [])) %>"
+  data-start-date="<%= typeof startDate !== 'undefined' ? startDate : '' %>"
+  data-end-date="<%= typeof endDate !== 'undefined' ? endDate : '' %>"
+></div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+  const dashboardDataEl = document.getElementById("dashboardData");
+
+  const monthlyRevenue = JSON.parse(
+    decodeURIComponent(dashboardDataEl.dataset.monthlyRevenue || "%5B%5D")
+  );
+
+  const bookingStatusStats = JSON.parse(
+    decodeURIComponent(dashboardDataEl.dataset.bookingStatus || "%5B%5D")
+  );
+
+  const startDateValue = dashboardDataEl.dataset.startDate || "";
+  const endDateValue = dashboardDataEl.dataset.endDate || "";
+
+  flatpickr("#dashboardDateRange", {
+    mode: "range",
+    dateFormat: "Y-m-d",
+    defaultDate: startDateValue && endDateValue ? [startDateValue, endDateValue] : null,
+    onChange: function(selectedDates, dateStr, instance) {
+      if (selectedDates.length === 2) {
+        const start = instance.formatDate(selectedDates[0], "Y-m-d");
+        const end = instance.formatDate(selectedDates[1], "Y-m-d");
+
+        document.getElementById("startDateInput").value = start;
+        document.getElementById("endDateInput").value = end;
+      }
+    }
+  });
+
+  const revenueLabels = monthlyRevenue.map(item => item.month);
+  const revenueData = monthlyRevenue.map(item => Number(item.revenue || 0));
+
+  new Chart(document.getElementById("revenueChart"), {
+    type: "bar",
+    data: {
+      labels: revenueLabels,
+      datasets: [{
+        label: "Doanh thu",
+        data: revenueData,
+        backgroundColor: "#f35525",
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          display: false
+        }
+      },
+      scales: {
+        y: {
+          ticks: {
+            callback: function(value) {
+              return value.toLocaleString("vi-VN") + "đ";
+            }
+          }
+        }
+      }
+    }
+  });
+
+  const statusLabels = bookingStatusStats.map(item => item.status);
+  const statusData = bookingStatusStats.map(item => Number(item.total || 0));
+
+  new Chart(document.getElementById("bookingStatusChart"), {
+    type: "doughnut",
+    data: {
+      labels: statusLabels,
+      datasets: [{
+        data: statusData,
+        backgroundColor: ["#f59e0b", "#2563eb", "#16a34a", "#dc2626"]
+      }]
+    },
+    options: {
+      responsive: true
+    }
+  });
+</script>
+
+</body>
+</html>

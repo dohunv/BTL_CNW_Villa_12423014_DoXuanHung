@@ -1,0 +1,10 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo tài khoản | VillaStay</title><link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css"></head>
+<body><main class="container py-5" style="max-width: 480px"><a href="/">← VillaStay</a>
+<h1 class="my-4">Tạo tài khoản</h1>
+<% if (error) { %><p role="alert" class="alert alert-danger"><%= error %></p><% } %>
+<form method="post" action="/register">
+<label class="form-label w-100">Họ và tên<input class="form-control" name="full_name" autocomplete="name" maxlength="150" required></label>
+<label class="form-label w-100">Email<input class="form-control" type="email" name="email" autocomplete="email" maxlength="254" required></label>
+<label class="form-label w-100">Mật khẩu (8–128 ký tự)<input class="form-control" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+<button class="btn btn-dark mt-3">Đăng ký</button></form></main></body></html>

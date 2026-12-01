@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+.admin-login.xml
+node_modules/
+/public/assets/images/avatars/
+/public/assets/images/villas/
